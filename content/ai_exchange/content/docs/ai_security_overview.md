@@ -413,27 +413,39 @@ The upcoming sections provide overviews of AI security threats and controls.
 >Category: discussion  
 >Permalink: https://owaspai.org/go/threatsoverview
 
-### Scope of Threats
-In the AI Exchange we focus on AI-specific threats, meaning threats to AI assets (see [#SEC PROGRAM](/go/secprogram)), such as training data. Threats to other assets are already covered in many other resources - for example the protection of a user database. AI systems are IT systems so they suffer from various security threats. Therefore, when securing AI systems, the AI Exchange needs to be seen as an extension of your existing security program: 
-AI security = threats to AI-specific assets (AI Exchange) + threats to other assets (other resources)
-
 ### Threat map
-We distinguish between three types of threats:
-1. threats during development-time (when data is obtained and prepared, and the model is trained/obtained) - for example data poisoning
-2. input threats: through attackers using the model (through inference; providing input and getting the output) - for example prompt injection or evasion
-3. other threats to the system during runtime (in operation - not through inference) - for example stealing model input
+The AI Exchange needs to be seen as an extension of existing (conventional) security guidance. AI systems are IT systems and their security threats can be divided into:
 
-In AI, we outline 6 types of impacts that align with three types of attacker goals (disclose, deceive and disrupt):
+Conventional threats:
+- conventional threats to conventional assets (e.g. guessing the password of a user database) - not covered in the AI Exchange
+- conventional threats to AI-specific assets (e.g. poisoning of training data by guessing the database password) - consequences are covered in the AI Exchange, but not the way to attack or defend - that is covered in many other resources
+
+
+Supply chain threats:
+- threats from conventional supply chains (e.g. an open source component has a vulnerability) - only covered in the AI Exchange if AI-specific
+- threats from AI-specific supply chains (e.g., manipulated third party models, malicious MCP servers) - covered in the AI Exchange
+
+Input threats:
+- Model input threats to AI (e.g. manipulative instructions of a language model)
+
+See the [/go/essentials](Essentials) for more details on this perspective.
+
+The content of the AI Exchange is organizing these in three sections:
+1. [Input threats](/go/inputthreats)
+2. [Conventional threats during development-time and supply chain threats](/go/developmenttime)
+3. [Conventional threats to the system during runtime](/go/runtimeconventionalsec)
+
+In AI, we outline 6 types of impacts that align with three types of attacker goals (disclose, deceive, and disrupt):
 1. disclose: hurt confidentiality of train/test data
-2. disclose: hurt confidentiality of model Intellectual property (the _model parameters_ or the process and data that led to them)
-3. disclose: hurt confidentiality of input or augmentation data
+2. disclose: hurt confidentiality of input or augmentation data
+3. disclose: hurt confidentiality of model Intellectual property (the _model parameters_ or the process and data that led to them)
 4. deceive: hurt integrity of model behaviour (the model is manipulated to behave in an unwanted way and consequentially, deceive users)
 5. disrupt: hurt availability of the model (the model either doesn't work or behaves in an unwanted way - not to deceive users but to disrupt normal operations)
 6. disrupt/disclose: confidentiality, integrity, and availability of non AI-specific assets
 
 The threats that create these impacts use different attack surfaces. For example: the confidentiality of training data can be compromised by hacking into the database during development, but it can also get leaked by a _membership inference attack_ that can find out whether a certain individual was in the train data, simply by feeding that person's data into the model and looking at the details of the model output.
 
-The map shows the threats as arrows. Each threat has a specific impact, indicated by letters referring to the Impact legend. The [control overview section](/go/controlsoverview) contains this diagram with groups of controls added. For a list of the assets in this map, see [the security program subsection](/go/secprogram).
+The threat map below shows the threats as arrows. Each threat has a specific impact, indicated by letters referring to the Impact legend. The [controls overview section](/go/controlsoverview) contains this diagram with groups of controls added. For a list of the assets in this map, see [the security program subsection](/go/secprogram). This diagram was created by the AI Exchange and succesfully contributed to ISO/IEC 27090 and prEN 19229-8 for the EU AI Act.
 [![](/images/threats.png?v=2)](/images/threats.png?v=2)
 
 Note that some threats represent attacks consisting of several steps, and therefore present multiple threats in one, for example:
