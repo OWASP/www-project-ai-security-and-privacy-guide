@@ -413,12 +413,25 @@ The upcoming sections provide overviews of AI security threats and controls.
 >Category: discussion  
 >Permalink: https://owaspai.org/go/threatsoverview
 
-**Scope of the AI Exchange**  
-The AI Exchange complements existing conventional security guidance. AI systems are IT systems and therefore require conventional security measures. However, AI introduces new assets, new security consequences, new supply chains, and new attack mechanisms.
+### Threat map
+The threat map below shows AI security threats as arrows. Each threat has a specific impact, indicated by letters referring to the Impact legend. The [controls overview section](/go/controlsoverview) contains this diagram with groups of controls added. For a list of the assets in this map, see [the security program subsection](/go/secprogram). This diagram was created by the AI Exchange and succesfully contributed to ISO/IEC 27090 and prEN 19229-8 for the EU AI Act.
+[![](/images/threats.png?v=2)](/images/threats.png?v=2)
 
-The AI Exchange focuses on these AI-specific aspects, distinguishing between three categories of threats:
+Note that some threats represent attacks consisting of several steps, and therefore present multiple threats in one, for example:
+—	An adversary performs a data poisoning attack by hacking into the training database and placing poisoned samples, and then after the data has been used for training, presents specific inputs to make use of the corrupted behaviour.
+—	An adversary breaks into a development environment to steal a model so it can be used to experiment on to craft manipulated inputs to achieve a certain goal, and then present that input to the deployed system.
 
-1) Conventional threats
+
+### Ways to organize threats
+The AI Exchange complements existing conventional security guidance. AI systems are IT systems and therefore require conventional security measures. However, AI introduces new assets, new security consequences, new supply chains, and new attack mechanisms. The AI Exchange focuses on these AI-specific aspects.
+
+This sub section presents multiple ways to organize threats to discuss different aspects and perspectives.  
+
+**Organizing threats according to the three essential categories
+
+The [Essentials section]([/go/essentials) organizes threats around conventional security, supply chain and input:  
+
+1) Conventional security threats
 - To conventional assets, such as unauthorized access to a user database. These are not covered by the AI Exchange.
 - To AI-specific assets, such as unauthorized access to a training database resulting in data poisoning. The AI Exchange covers the AI-specific consequences, while leaving attack and defence mechanisms to conventional security guidance.
 2) Supply chain threats
@@ -428,16 +441,6 @@ The AI Exchange focuses on these AI-specific aspects, distinguishing between thr
 - Threats arising from inputs to AI models, such as prompt injection and adversarial inputs. These are covered by the AI Exchange.
 
 In essence, the AI Exchange covers what AI changes about security, not everything required to secure an AI system.  
-
-See the [/go/essentials](Essentials) for more details on this perspective.
-
-**Threat map**  
-The threat map below shows the threats as arrows. Each threat has a specific impact, indicated by letters referring to the Impact legend. The [controls overview section](/go/controlsoverview) contains this diagram with groups of controls added. For a list of the assets in this map, see [the security program subsection](/go/secprogram). This diagram was created by the AI Exchange and succesfully contributed to ISO/IEC 27090 and prEN 19229-8 for the EU AI Act.
-[![](/images/threats.png?v=2)](/images/threats.png?v=2)
-
-Note that some threats represent attacks consisting of several steps, and therefore present multiple threats in one, for example:
-—	An adversary performs a data poisoning attack by hacking into the training database and placing poisoned samples, and then after the data has been used for training, presents specific inputs to make use of the corrupted behaviour.
-—	An adversary breaks into a development environment to steal a model so it can be used to experiment on to craft manipulated inputs to achieve a certain goal, and then present that input to the deployed system.
 
 **Organizing threats according to impact and goals**  
 In AI, we outline 6 types of impacts that align with three types of attacker goals (disclose, deceive, and disrupt):
