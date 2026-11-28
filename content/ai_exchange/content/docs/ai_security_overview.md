@@ -429,7 +429,7 @@ This sub section presents multiple ways to organize threats to discuss different
 
 **Organizing threats according to the three essential categories
 
-The [Essentials section]([/go/essentials) organizes threats around conventional security, supply chain and input:  
+The [Essentials section](/go/essentials) organizes threats around conventional security, supply chain and input:  
 
 1) Conventional security threats
 - To conventional assets, such as unauthorized access to a user database. These are not covered by the AI Exchange.
