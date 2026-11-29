@@ -163,7 +163,7 @@ The [EU AI act](https://eur-lex.europa.eu/eli/reg/2024/1689/oj) does pose explic
 Safety, health and fundamental rights are at the core of the AI Act, so risks are analyzed from a perspective of harmfulness to people.
 
 The Act identifies four risk levels for AI systems:
-  * **Unacceptable risk**: will be banned. Includes: Manipulation of people, social scoring, and real-time remote biometric identification (e.g., face recognition with cameras in public space).
+  * **Unacceptable risk**: banned since 2 February 2025. Includes: Manipulation of people, social scoring, and real-time remote biometric identification (e.g., face recognition with cameras in public space).
   * **High risk**: products already under safety legislation, plus eight areas (including critical infrastructure and law enforcement). These systems need to comply with a number of rules including the security risk assessment and conformity with harmonized (adapted) AI security standards OR the essential requirements of the Cyber Resilience Act (when applicable). 
   * **Limited risk**: has limited potential for manipulation. Should comply with minimal transparency requirements to users that would allow users to make informed decisions. After interacting with the applications, the user can then decide whether they want to continue using it.
   * **Minimal/non risk**: the remaining systems.
@@ -174,10 +174,23 @@ AI is broadly defined here: a machine-based system that infers, from the input i
 
 Providers of general-purpose AI models (such as the models behind generative AI) need a policy to comply with EU copyright law, and need to publish a sufficiently detailed summary of the content used for training. To illustrate: a provider that violates these rules can be fined by the Commission up to 3% of its annual worldwide turnover or EUR 15 million, whichever is higher.
 
+**When the AI Act applies:**
+
+The AI Act entered into force on 1 August 2024 and applies in stages. The dates below include the changes made by the [Digital Omnibus on AI](https://eur-lex.europa.eu/eli/reg/2026/1744/oj) (Regulation (EU) 2026/1744), which entered into force on 27 July 2026 and postponed the high-risk rules:
+  * **2 February 2025**: general provisions, including AI literacy (Article 4), and the prohibited practices (Article 5).
+  * **2 August 2025**: obligations for providers of general-purpose AI models, plus the governance and penalty chapters.
+  * **2 August 2026**: most other provisions, including the transparency obligations of Article 50, such as telling people they are dealing with a chatbot.
+  * **2 December 2026**: two prohibitions added by the Omnibus (AI-generated sexual imagery of an identifiable person without consent, and AI-generated child sexual abuse material). By the same date, generative AI systems already on the market before 2 August 2026 must mark their output as AI-generated (Article 50(2)).
+  * **2 December 2027**: the main high-risk requirements for the Annex III areas, such as employment, education and critical infrastructure.
+  * **2 August 2028**: the main high-risk requirements for AI in products covered by the EU product-safety laws listed in Annex I.
+
+Dates can change again through later amendments, so check the [current version of the AI Act on EUR-Lex](https://eur-lex.europa.eu/eli/reg/2024/1689/oj) before relying on them.
+
 Links:
 * [AI Act](https://www.europarl.europa.eu/topics/en/article/20230601STO93804/eu-ai-act-first-regulation-on-artificial-intelligence)
 * [Guidelines on prohibited AI](https://digital-strategy.ec.europa.eu/en/library/commission-publishes-guidelines-prohibited-artificial-intelligence-ai-practices-defined-ai-act)
 * [AI Act page of the EU](https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai)
+* [Digital Omnibus on AI, Regulation (EU) 2026/1744](https://eur-lex.europa.eu/eli/reg/2026/1744/oj)
 
 ## Further reading on AI privacy
 
