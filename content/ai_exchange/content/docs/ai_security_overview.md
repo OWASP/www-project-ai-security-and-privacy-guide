@@ -1,4 +1,5 @@
 ---
+# FOR EDITING CONTENT: MAKE SURE YOU APPLY THE CONTENT CONTRIBUTION GUIDELINES: owaspai.org/go/ccg
 title: 0. AI Security Overview
 heroTitle: "AI Security Overview"
 heroText: "This page provides an introduction, high-over views of threats and controls, step-by-step risk analysis, and discussion of cross-cutting concerns. The next pages go deeper into threats and controls."
@@ -20,7 +21,7 @@ weight: 1
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- [Threats](/go/threatsoverview)  
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[Highlight: Threat matrix](/go/aisecuritymatrix)  
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[Highlight: Agentic AI overview](/go/agenticaioverview)  
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[Highlight: RAG systems](/go/ragsystemsoverview)  
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[Highlight: RAG systems](/go/ragoverview)  
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[Highlight: Navigator](/go/navigator)  
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- [Controls](/go/controlsoverview)  
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[Highlight: Periodic table of threats and controls](/go/periodictable)  
@@ -69,7 +70,7 @@ Welcome to the go-to comprehensive resource for AI security & privacy - over 300
 
 
 **Details**  
-The OWASP AI Exchange has open sourced the global discussion on the security and privacy of AI and data-centric systems. It is an open collaborative OWASP Flagship project to advance the development of AI security & privacy standards, by providing a comprehensive framework of AI threats, controls, and related best practices. Through a unique official liaison partnership, this content is feeding into standards for the EU AI Act (70 pages contributed to prEN 18282), ISO/IEC 27090 (AI security, 70 pages contributed), ISO/IEC 27091 (AI privacy), and [OpenCRE](https://opencre.org) - which links AI Exchange with many of the AI security standards and guidelines - and makes it accessible through the security chatbot [OpenCRE-Chat](https://opencre.org/chatbot).
+The OWASP AI Exchange has open sourced the global discussion on the security and privacy of AI and data-centric systems. It is an open collaborative OWASP Flagship project to advance the development of AI security & privacy standards, by providing a comprehensive framework of AI threats, controls, and related best practices. Through a unique official liaison partnership, this content is feeding into standards for the EU AI Act (70 pages contributed to prEN 18229-8), ISO/IEC 27090 (AI security, 70 pages contributed), ISO/IEC 27091 (AI privacy), and [OpenCRE](https://opencre.org) - which links AI Exchange with many of the AI security standards and guidelines - and makes it accessible through the security chatbot [OpenCRE-Chat](https://opencre.org/chatbot).
 
 Data-centric systems can be divided into AI systems and 'big data' systems that don't have an AI model (e.g., data warehousing, BI, reporting, big data) to which many of the threats and controls in the AI Exchange are relevant: data poisoning, data supply chain management, data pipeline security, etc.
 
@@ -210,7 +211,7 @@ The AI Exchange is a single coherent resource on the security and privacy of AI 
 - **Ask any question on AI Security**
   Ask an AI security/privacy question based on the content of the Exchange: [AI Exchange AGENT](https://notebooklm.google.com/notebook/75840a00-78f8-454d-ad4d-9ac27ae4cf48) (uses Google service so requires Google account).
 - **Search the AI Exchange**:  
-  Use [search](/search/) to find a topic across all pages. To share a search, link to it directly, for example [owaspai.org/search?q=prompt injection](/search/?q=prompt%20injection).
+  Use [search](/search/) to find a topic across all pages. To share a search, link to it directly, for example [owaspai.org/search?q=prompt injection](/search/?q=prompt%20injection), or use the [Navigator](https://github.com/OWASP/www-project-ai-security-and-privacy-guide/raw/main/assets/images/owaspainavigator.pdf) to browse the main structure.
 - **Learn what the AI Exchange is**:  
   See [About](https://owaspai.org/go/about)
 - **Start AI security as organization**:  
@@ -345,7 +346,7 @@ And finally: think before you build an AI solution. AI can have fantastic benefi
 >Category: discussion  
 >Permalink: https://owaspai.org/go/essentials
 
-This section serves as THE starting point to understand the foundations of AI security, and was established in close collaboration with industry and institutes, including complete alignment with the [SANS Critical AI security guidelines](https://assets.contentstack.io/v3/assets/bltabe50a4554f8e97f/blte964a6eef293d57e/whitepaper-critical-ai-security-guidelines) and formal standards ISO/IEC 27090 (AI security) and prEN18282 (Cybersecurity for the AI Act).
+This section serves as THE starting point to understand the foundations of AI security, and was established in close collaboration with industry and institutes, including complete alignment with the [SANS Critical AI security guidelines](https://assets.contentstack.io/v3/assets/bltabe50a4554f8e97f/blte964a6eef293d57e/whitepaper-critical-ai-security-guidelines) and formal standards ISO/IEC 27090 (AI security) and prEN 18229-8 (Cybersecurity for the AI Act).
 
 ---
 
@@ -412,32 +413,50 @@ The upcoming sections provide overviews of AI security threats and controls.
 >Category: discussion  
 >Permalink: https://owaspai.org/go/threatsoverview
 
-### Scope of Threats
-In the AI Exchange we focus on AI-specific threats, meaning threats to AI assets (see [#SEC PROGRAM](/go/secprogram)), such as training data. Threats to other assets are already covered in many other resources - for example the protection of a user database. AI systems are IT systems so they suffer from various security threats. Therefore, when securing AI systems, the AI Exchange needs to be seen as an extension of your existing security program: 
-AI security = threats to AI-specific assets (AI Exchange) + threats to other assets (other resources)
-
 ### Threat map
-We distinguish between three types of threats:
-1. threats during development-time (when data is obtained and prepared, and the model is trained/obtained) - for example data poisoning
-2. input threats: through attackers using the model (through inference; providing input and getting the output) - for example prompt injection or evasion
-3. other threats to the system during runtime (in operation - not through inference) - for example stealing model input
-
-In AI, we outline 6 types of impacts that align with three types of attacker goals (disclose, deceive and disrupt):
-1. disclose: hurt confidentiality of train/test data
-2. disclose: hurt confidentiality of model Intellectual property (the _model parameters_ or the process and data that led to them)
-3. disclose: hurt confidentiality of input or augmentation data
-4. deceive: hurt integrity of model behaviour (the model is manipulated to behave in an unwanted way and consequentially, deceive users)
-5. disrupt: hurt availability of the model (the model either doesn't work or behaves in an unwanted way - not to deceive users but to disrupt normal operations)
-6. disrupt/disclose: confidentiality, integrity, and availability of non AI-specific assets
-
-The threats that create these impacts use different attack surfaces. For example: the confidentiality of training data can be compromised by hacking into the database during development, but it can also get leaked by a _membership inference attack_ that can find out whether a certain individual was in the train data, simply by feeding that person's data into the model and looking at the details of the model output.
-
-The map shows the threats as arrows. Each threat has a specific impact, indicated by letters referring to the Impact legend. The [control overview section](/go/controlsoverview) contains this diagram with groups of controls added. For a list of the assets in this map, see [the security program subsection](/go/secprogram).
+The threat map below shows AI security threats as arrows. Each threat has a specific impact, indicated by letters referring to the Impact legend. The [controls overview section](/go/controlsoverview) contains this diagram with groups of controls added. For a list of the assets in this map, see [the security program subsection](/go/secprogram). This diagram was created by the AI Exchange and succesfully contributed to ISO/IEC 27090 and prEN 19229-8 for the EU AI Act.
 [![](/images/threats.png?v=2)](/images/threats.png?v=2)
 
 Note that some threats represent attacks consisting of several steps, and therefore present multiple threats in one, for example:
 —	An adversary performs a data poisoning attack by hacking into the training database and placing poisoned samples, and then after the data has been used for training, presents specific inputs to make use of the corrupted behaviour.
 —	An adversary breaks into a development environment to steal a model so it can be used to experiment on to craft manipulated inputs to achieve a certain goal, and then present that input to the deployed system.
+
+
+### Ways to organize threats
+The AI Exchange complements existing conventional security guidance. AI systems are IT systems and therefore require conventional security measures. However, AI introduces new assets, new security consequences, new supply chains, and new attack mechanisms. The AI Exchange focuses on these AI-specific aspects.
+
+This sub section presents multiple ways to organize threats to discuss different aspects and perspectives.  
+
+**Organizing threats according to the three essential categories
+
+The [Essentials section](/go/essentials) organizes threats around conventional security, supply chain and input:  
+
+1) Conventional security threats
+- To conventional assets, such as unauthorized access to a user database. These are not covered by the AI Exchange.
+- To AI-specific assets, such as unauthorized access to a training database resulting in data poisoning. The AI Exchange covers the AI-specific consequences, while leaving attack and defence mechanisms to conventional security guidance.
+2) Supply chain threats
+- From conventional supply chains, such as vulnerabilities in open-source software components. The AI Exchange only covers AI-specific aspects of these threats.
+- From AI-specific supply chains, such as manipulated third-party models or malicious MCP servers. These are covered by the AI Exchange.
+3) Model input threats
+- Threats arising from inputs to AI models, such as prompt injection and adversarial inputs. These are covered by the AI Exchange.
+
+In essence, the AI Exchange covers what AI changes about security, not everything required to secure an AI system.  
+
+**Organizing threats according to impact and goals**  
+In AI, we outline 6 types of impacts that align with three types of attacker goals (disclose, deceive, and disrupt):
+1. disclose: hurt confidentiality of train/test data
+2. disclose: hurt confidentiality of input or augmentation data
+3. disclose: hurt confidentiality of model Intellectual property (the _model parameters_ or the process and data that led to them)
+4. deceive: hurt integrity of model behaviour (the model is manipulated to behave in an unwanted way and consequentially, deceive users)
+5. disrupt: hurt availability of the model (the model either doesn't work or behaves in an unwanted way - not to deceive users but to disrupt normal operations)
+6. disrupt/disclose: confidentiality, integrity, and availability of non AI-specific assets
+
+**Organizing theats according to attack surface**  
+AI threats use different attack surfaces. For example: the confidentiality of training data can be compromised by hacking into the database during development, but it can also get leaked by a _membership inference attack_ that can find out whether a certain individual was in the train data, simply by feeding that person's data into the model and looking at the details of the model output.  
+The content of the AI Exchange is organizing threats in three sections, along attack surfaces:
+1. [Input threats](/go/inputthreats)
+2. [Conventional threats during development-time and supply chain threats](/go/developmenttime)
+3. [Conventional threats to the system during runtime](/go/runtimeconventionalsec)
 
 
 ### Agentic AI overview
@@ -448,14 +467,14 @@ Agentic AI systems are AI systems where the inference of a model can specify act
 
 There are many dimensions to Agentic AI, so it's best not to treat it in one specific way. Instead, the key is to look at an AI system's properties underneath: Can the AI models trigger actions? What harm can they cause? Are external services used? Is untrusted data coming in? Is memory used to keep context and plans? Can actions send out data? 
 
-In essence: **'Agentic’ can be seen as a spectrum**, where capability, autonomy, and impact increase. There are ‘mildly’ agentic systems at the one end, such as a door-opening AI camera, and ‘very’ agentic systems at the other end: with agents planning without human intervention, running in a loop, performing actions:
-- Mildly Agentic AI: performs actions
-- Fairly Agentic AI: also plans
-- Quite Agentic AI: also runs in loops
-- Very Agentic AI: all of the above without any human intervention
+**Don't let an 'Agentic AI' definition create a blind spot.** Almost all AI systems can trigger actions, and whether the workflow is fixed or flexible, or whether there is a loop, is not what determines the risk. A strict definition of 'agentic AI' as the trigger for security measures will leave out systems that have the properties that matter (untrusted data coming in, the ability to cause harm, the ability to send data out) but happen to fall outside the definition. Scope your security work by those properties, not by the label. In essence: **'Agentic’ can be seen as a spectrum**, where capability, autonomy, and impact increase. There are ‘mildly’ agentic systems at the one end, such as a door-opening AI camera, and ‘very’ agentic systems at the other end: with agents planning without human intervention, running in a loop, performing actions.
 
 The AI Exchange covers all AI systems, so also agentic AI systems, throughout its content. For the full threat and control picture, see the [threats overview](/go/threatsoverview), [AI security matrix](/go/aisecuritymatrix), and [periodic table of threats and controls](/go/periodictable).  
 This section highlights agentic attention points only — not a separate threat landscape. 
+
+**How to approach agentic AI security**
+- **Extend what you have, don't build a separate framework.** Agentic AI security is part of building secure AI systems, which again is an extension of building secure software systems. The AI Exchange already recommends to add AI to your existing information security management, risk inventory, asset inventory, and software development process instead of setting up a parallel 'AI security' track. That is less work and it builds on things that are already in place and proven.
+- **Assess the system, not the agent.** An agent cannot be judged secure or insecure in isolation, just like a model cannot. The risk depends on the use case, the intended use, the data and tools the agent can reach, and the other mechanisms and agents around it. The question to ask is not 'is this agent secure?' but 'is this system, which involves agents, secure for this use?'
 
 **There are four typical properties of agentic AI:**  
 1. **Action**: Agents don’t just chat — they invoke functions such as sending an email. That makes [LEAST MODEL PRIVILEGE](/go/leastmodelprivilege) a key control — including the [agentic authorisation framework](/go/leastmodelprivilege) (deny-by-default, infrastructure policy enforcement, task-bound tokens, agent identity).
@@ -481,7 +500,7 @@ This section highlights agentic attention points only — not a separate threat 
   - Prevention: for example: security of inter-model communication (e.g., MCP), [agent sandboxing](/go/agentsandboxing), [protecting memory integrity](/go/augmentationdataintegrity), [prompt injection defenses](/go/promptinjection), and [agent message structure manipulation](/go/agentmessagestructuremanipulation)
   - Blast radius control: [rule-based / human oversight](/go/oversight) and [least model privilege](/go/leastmodelprivilege)
   - Observability: [monitoring](/go/monitoruse)
-- **Validation gap:** Tools and methods to evaluate agentic security architecture and deployments are still evolving; without reliable validation, design and implementation weaknesses are harder to find before production. See [testing](/go/testing) and [continuous validation](/go/continuousvalidation).
+- **Validation gap:** Tools and methods to evaluate agentic security architecture and deployments are still evolving; without reliable validation, design and implementation weaknesses are harder to find before production. AI red teaming, the simulation of specific AI attacks to see if the system is resilient to them, is where the state of the art is least mature, and it is easily practised as security theater. Yet it is the main way to provide evidence, for example to auditors, that the selected controls actually work. See [testing](/go/testing) and [continuous validation](/go/continuousvalidation).
 
 For leaking sensitive data in agentic AI, you need three things, also called the _lethal trifecta_:
 1. Data: Attacker control of data that finds its way into an LLM at some point in the session of a user that has the desired access, to perform [indirect prompt injection](/go/indirectpromptinjection) 
@@ -491,6 +510,34 @@ For leaking sensitive data in agentic AI, you need three things, also called the
 See [Simon Willison’s excellent work](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/) for more details, and for examples in agentic AI software development [here](https://www.darkreading.com/application-security/github-copilot-camoleak-ai-attack-exfils-data) and [here](https://ainativedev.io/news/malicious-github-issue-ai-agent-leak).
 
 [Prompt injection](/go/promptinjection) and mostly the [indirect](/go/indirectpromptinjection) form is the key threat in most agentic AI systems. The [prompt injection section](/go/promptinjection) covers agentic taxonomy (stored injection, multi-agent propagation) and structural mitigations (Agentic Rule of Two, tool-boundary firewalls). See the [seven layers section](/go/promptinjectionsevenlayers) on how these controls form layers of protection. After model alignment and filtering and detection, it should be assumed that prompt injection can still happen and therefore it is critical that _blast radius control_ is performed.
+
+**Common pitfalls**
+
+Two mistakes are seen most often in practice:
+1. **Access control in instructions.** Telling the model what it may not disclose or do (e.g., 'don't give personal data to anyone outside human resources') is unreliable and relatively easy to manipulate. It is done everywhere because it is so easy to do. Access control needs a deterministic mechanism in the architecture, outside the model.
+2. **Skipping hardening because it is tedious.** Restricting an agent beforehand to what its task needs (an email-summary agent only reads email, and only yours) takes effort, and it gets in the way the moment the agent needs to do one thing extra. So teams give broad permissions instead. The solution is to make the tedious work less tedious: make it quick to set, widen, and narrow privileges, so that least privilege stays workable as the use of the agent evolves.
+
+**Overestimated controls**
+
+No layer is sufficient on its own, and three of them tend to create a false sense of security that leads to neglecting the others:
+- **Model alignment.** The model does not have the context of your application, so it cannot know what counts as harm in your use case. It will refuse some things, but don't rely on it.
+- **Detection of malicious instructions in untrusted data.** Human text is full of instructions, and attackers make theirs look benign. Telling the two apart is hard, and so is deciding what to do when an instruction is found.
+- **Human oversight.** 'Human in the loop' is often thrown in as a wildcard. It only works if a human decision is feasible within the available time frame, and if the humans are alert, motivated, knowledgeable, and not worn down by a continuous stream of approvals. Without that, a powerful control quickly becomes security theater. See [#OVERSIGHT](/go/oversight).
+
+**Where to invest first**
+
+When not every layer can be implemented equally well, prioritise blast radius control: everything that limits the impact of what the model does, using as much understanding as possible of what is harmful, malicious, and benign.
+- **Beforehand, in the privileges**: externally enforced access control and practical hardening, as described under the pitfalls above ([#LEAST MODEL PRIVILEGE](/go/leastmodelprivilege)).
+- **During, in the oversight**: detection of unwanted behaviour built into the application itself, so that the process can be stopped. Logging actions and reviewing them afterwards is not enough: many of the threats are about exfiltration, and by the time someone responds to the log the data is gone ([#OVERSIGHT](/go/oversight), [#MONITOR USE](/go/monitoruse)).
+- **Development and security operations together.** Some unwanted behaviour needs to be acted on immediately in the application, some can be responded to later. That requires development teams and security operations to design the detection scheme together. Where they work in silos, blast radius control ends up being after the fact. Respond later where you can, and act immediately when you should.
+
+**Staying secure after deployment**
+
+An agent that passed its security tests will still encounter new tools, unexpected inputs, and changing conditions. Security is therefore not a one-time approval:
+- **Test repeatedly.** Do red teaming continually, and automate it as much as possible ([continuous validation](/go/continuousvalidation)).
+- **Make privileges principle-based.** Define what a model can and cannot do in terms of what an action means, not in terms of specific tools, so that new tools can be mapped onto existing privileges.
+- **Make behaviour detection principle-based.** Instead of flagging 'the agent does X and then queries the customer database', flag 'the agent does X and then requests customer data'. The rule then keeps working when tools change.
+- **Apply just-in-time authorisation.** Decide at the moment of the action, with logic based on what the agent is currently doing and what the tool it wants to use does, whether to allow it. This is the last of the [seven layers](/go/promptinjectionsevenlayers).
 
 **Agentic security architecture principles**
 
@@ -527,7 +574,7 @@ A typical RAG pipeline has five stages, each with a distinct trust boundary:
 
 RAG is not a separate threat landscape — the same asset/impact model applies (see the [threats overview](/go/threatsoverview) and [AI security matrix](/go/aisecuritymatrix)). This section highlights where RAG concentrates existing threats, and where it introduces attack surface that a plain chatbot or single-document-in-context system doesn't have.
 
-Below is a diagram explaining RAG, with [OpenCRE](opencre.org/chatbot) as an example: 
+Below is a diagram explaining RAG, with [OpenCRE](https://opencre.org/chatbot) as an example: 
 1. You ask a question on security.
 2. The system finds relevant information in the security standards in OpenCRE
 3. That relevant information is added to your question to form a prompt to an LLM that answers your question using primarily the information plus what it has learned by reading the internet.
@@ -570,6 +617,7 @@ RAG is frequently the "data" leg of the [lethal trifecta](/go/agenticaioverview)
 - When a source document is deleted or de-permissioned, is that propagated to its chunks, embeddings, and cached responses? → an uncascaded deletion leaves the data reachable through the retriever.
 
 **Controls**: the [periodic table of AI security](/go/periodictable) already lists the applicable controls per threat above; no RAG-specific control category is needed. Attention points:
+- **Design per-user retrieval authorization into ingestion and indexing.** Preserve each chunk's link to its source permission scope. At query time, enforce the caller's access using the source system or a trusted authorization service, and pass only eligible chunks to prompt assembly. Verify the boundary with [RAG system security testing](/go/ragtesting).
 - Apply [augmentation data confidentiality/integrity](/go/augmentationdataintegrity) and [input segregation](/go/inputsegregation) specifically to the retrieval channel, treating the corpus with the same rigor as [training data](/go/datapoison) — access-controlled, versioned, and attributable — and applying fail-closed defaults at every pipeline stage rather than only at the model boundary.
 - [Supply chain management](/go/supplychainmanage) requires extra attention when using third-party or externally hosted embedding models, vector-store services, or ingestion connectors.
 - For the [#MONITOR USE](/go/monitoruse) control: if a RAG response doesn't carry verifiable provenance (which chunks, from which documents, with what hash), there's no way to detect after the fact whether a poisoned or stale document influenced an answer — this turns an otherwise detectable [data poisoning](/go/datapoison) incident into an undetectable one.
@@ -637,7 +685,7 @@ The table below gives practitioners a compact way to move from a general AI risk
 | AI development lifecycle | AI engineering work is separated from secure development, software quality, model traceability, or risk management | [DEV PROGRAM](/go/devprogram), [SECDEV PROGRAM](/go/secdevprogram), [CONTINUOUS VALIDATION](/go/continuousvalidation), [UNWANTED BIAS TESTING](/go/unwantedbiastesting), [DISCRETE](/go/discrete), [DEV SECURITY](/go/devsecurity), [SEGREGATE DATA](/go/segregatedata) |
 | Data and model supply chain | Untrusted data, third-party models, external hosting, or inherited vulnerabilities enter the AI system | [SUPPLY CHAIN MANAGE](/go/supplychainmanage), [DATA QUALITY CONTROL](/go/dataqualitycontrol)|
 | Sensitive data exposure | Training data, prompts, outputs, embeddings, logs, or augmentation data may reveal confidential or personal data | [DATA MINIMIZE](/go/dataminimize), [ALLOWED DATA](/go/alloweddata), [SHORT RETAIN](/go/shortretain), [OBFUSCATE TRAINING DATA](/go/obfuscatetrainingdata), [SENSITIVE OUTPUT HANDLING](/go/sensitiveoutputhandling), [SMALL MODEL](/go/smallmodel), [MODEL INPUT CONFIDENTIALITY](/go/modelinputconfidentiality), [AUGMENTATION DATA CONFIDENTIALITY](/go/augmentationdataconfidentiality) |
-| Manipulated model behavior | Adversarial inputs, prompt injection, poisoned data, or compromised models can change intended behavior | [OVERSIGHT](/go/oversight), [LEAST MODEL PRIVILEGE](/go/leastmodelprivilege), [MODEL ALIGNMENT](/go/modelalignment), [PROMPT INJECTION I/O HANDLING](/go/promptinjectioniohandling), [INPUT SEGREGATION](/go/inputsegregation), [ANOMALOUS INPUT HANDLING](/go/anomalousinputhandling), [EVASION INPUT HANDLING](/go/evasioninputhandling), [EVASION ROBUST MODEL](/go/evasionrobustmodel), [TRAIN ADVERSARIAL](/go/trainadversarial), [ADVERSARIAL ROBUST DISTILLATION](/go/adversarialrobustdestillation), [POISON ROBUST MODEL](/go/poisonrobustmodel) |
+| Manipulated model behavior | Adversarial inputs, prompt injection, poisoned data, or compromised models can change intended behavior | [OVERSIGHT](/go/oversight), [LEAST MODEL PRIVILEGE](/go/leastmodelprivilege), [MODEL ALIGNMENT](/go/modelalignment), [PROMPT INJECTION I/O HANDLING](/go/promptinjectioniohandling), [INPUT SEGREGATION](/go/inputsegregation), [ANOMALOUS INPUT HANDLING](/go/anomalousinputhandling), [EVASION INPUT HANDLING](/go/evasioninputhandling), [EVASION ROBUST MODEL](/go/evasionrobustmodel), [TRAIN ADVERSARIAL](/go/trainadversarial), [ADVERSARIAL ROBUST DISTILLATION](/go/adversarialrobustdistillation), [POISON ROBUST MODEL](/go/poisonrobustmodel) |
 | Runtime resilience and abuse | Attackers can perform input attacks | [MONITOR USE](/go/monitoruse), [RATE LIMIT](/go/ratelimit), [MODEL ACCESS CONTROL](/go/modelaccesscontrol), [ANOMALOUS INPUT HANDLING](/go/anomalousinputhandling), [DOS INPUT VALIDATION](/go/dosinputvalidation), [LIMIT RESOURCES](/go/limitresources), [UNWANTED INPUT SERIES HANDLING](/go/unwantedinputserieshandling), and see Manipulated model behaviour for controls against those input attacks |
 | Ready-made or externally hosted models | The organization depends on a provider, external model hosting, or user-facing "shadow AI" alternatives | [SUPPLY CHAIN MANAGE](/go/supplychainmanage),  [DATA MINIMIZE](/go/dataminimize), [ALLOWED DATA](/go/alloweddata) |
 
@@ -884,7 +932,7 @@ Another example: If your agentic system uses an LLM, then it is in theory suscep
   
   - Consider the threat of [augmentation data manipulation](/go/augmentationdatamanipulation) as this data plays a role in determining the model behaviour.
   - Is this augmentation data stored in a database for the purpose of the AI system (e.g., a vector database)? If Yes: you need to protect against [direct augmentation data leak](/go/augmentationdataleak). Note that this also counts for system prompts, if they are sensitive.
-  - Consult [RAG systems overview](/go/ragsystemsoverview) for further considerations.
+  - Consult [RAG systems overview](/go/ragoverview) for further considerations.
 
   > QUESTION: Who runs the model?
   - The supplier runs the model: select a trustworthy supplier through [supply chain management](/go/supplychainmanage), to make sure the deployed model cannot be manipulated through ([runtime model poisoning](/go/runtimemodelpoison)) - just the way you would expect any supplier to protect their running application from manipulation.
@@ -1127,14 +1175,14 @@ GenAI security particularities are:
 |4|GenAI models can be inaccurate and hallucinate. This is an AI-broad risk factor, and Large Language Models (GenAI) can make matters worse by coming across as very confident and knowledgeable. In essence, this is about the risk of underestimating the probability that the model is wrong or the model has been manipulated. This means that it is connected to each and every security control. The strongest link is with [controls that limit the impact of unwanted model behavior](/go/limitunwanted), in particular [Least model privilege](/go/leastmodelprivilege).  |([OWASP for LLM 03: Excessive Agency](https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/)) and ([OWASP for LLM 07: Misinformation](https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/)) |
 |5| [Input data leak](/go/inputdataleak): GenAI models mostly live in the cloud - often managed by an external party, which increases the risk of leaking prompts. This issue is not limited to GenAI, but GenAI has 2 particular risks here: 1) model use involves user interaction through prompts, adding user data and corresponding privacy/sensitivity issues, and 2) GenAI model input (prompts) can contain rich context information with sensitive data (e.g. company secrets). The latter issue occurs with *in-context learning* or *Retrieval Augmented Generation (RAG)* (adding background information to a prompt): for example data from all reports ever written at a consultancy firm. First of all, this information will travel with the prompt to the cloud, and second: the system will likely not respect the original access rights to the information.| Not covered in LLM top 10 |
 |6|Pre-trained models may have been manipulated. The concept of pretraining is not limited to GenAI, but the approach is quite common in GenAI, which increases the risk of [supply-chain model poisoning](/go/supplymodelpoison).| ([OWASP for LLM 04: Supply Chain](https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/))|
-|7|[Model inversion and membership inference](/go/modelinversionandmemberships) are typically low to zero risks for GenAI. |Not covered as a dedicated LLM Top 10 entry; closest overlap is [OWASP for LLM 02: Sensitive Information Disclosure](https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/) (inference-based disclosure) - see above|
+|7|[Model inversion and membership inference](/go/modelinversionandmembership) are typically low to zero risks for GenAI. |Not covered as a dedicated LLM Top 10 entry; closest overlap is [OWASP for LLM 02: Sensitive Information Disclosure](https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/) (inference-based disclosure) - see above|
 |8|GenAI output may contain elements that perform an [injection attack](/go/insecureoutput) such as cross-site-scripting.| ([OWASP for LLM 10: Improper Output Handling](https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/))|
 |9|[Resource exhaustion](/go/denialmodelservice) can be an issue for any IT system, but GenAI models typically cost more to run, so overloading them can create unwanted costs. | ([OWASP for LLM 06: Unbounded Consumption](https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/)) |
 
 GenAI References:
 
 - [OWASP LLM Top 10 (2026)](https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/)
-- [Demystifying the LLM top 10](https://blog.kloudzone.co.in/demystifying-the-owasp-top-10-for-large-language-model-applications/)
+- [Demystifying the LLM top 10](https://web.archive.org/web/20240228152356/http://blog.kloudzone.co.in/demystifying-the-owasp-top-10-for-large-language-model-applications/)
 - [Impacts and risks of GenAI](https://arxiv.org/pdf/2306.13033.pdf)
 - [LLMsecurity.net](https://llmsecurity.net/)
 
@@ -1271,7 +1319,7 @@ More information is available here: [: GitHub Copilot copyright case narrowed
 but not neutered • The Register](https://www.theregister.com/2024/01/12/github_copilot_copyright_case_narrowed/)
 
 ####  Copyright damages indemnification
-Note that AI vendors have started to take responsibility for copyright issues of their models, under certain circumstances. Microsoft offers users the so-called [Copilot Copyright Commitment](https://www.microsoft.com/en-us/licensing/news/microsoft-copilot-copyright-commitment), which indemnifies users from legal damages regarding copyright of code that Copilot has produced - provided [a number of things](https://learn.microsoft.com/en-us/legal/cognitive-services/openai/customer-copyright-commitment) including that the client has used content filters and other safety systems in Copilot and uses specific services. Google Cloud offers its [Generative AI indemnification](https://cloud.google.com/blog/products/ai-machine-learning/protecting-customers-with-generative-ai-indemnification).  
+Note that AI vendors have started to take responsibility for copyright issues of their models, under certain circumstances. Microsoft offers users the so-called [Copilot Copyright Commitment](https://blogs.microsoft.com/on-the-issues/2023/09/07/copilot-copyright-commitment-ai-legal-concerns/), which indemnifies users from legal damages regarding copyright of code that Copilot has produced - provided [a number of things](https://learn.microsoft.com/en-us/legal/cognitive-services/openai/customer-copyright-commitment) including that the client has used content filters and other safety systems in Copilot and uses specific services. Google Cloud offers its [Generative AI indemnification](https://cloud.google.com/blog/products/ai-machine-learning/protecting-customers-with-generative-ai-indemnification).  
 Read more at [The Verge on Microsoft indemnification](https://www.theverge.com/2023/9/7/23863349/microsoft-ai-assume-responsibility-copyright-lawsuit) and [Direction Microsoft on the requirements of the indemnification](https://www.directionsonmicrosoft.com/blog/why-microsofts-copilot-copyright-commitment-may-not-mean-much-for-customers-yet/).
 
 #### Do generative AI models really copy existing work?
