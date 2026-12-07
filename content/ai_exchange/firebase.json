@@ -109,6 +109,11 @@
         "type": 302
       },
       {
+        "source": "/go/ccg",
+        "destination": "/contribute/#content-contribution-guidelines",
+        "type": 302
+      },
+      {
         "source": "/go/roadmap",
         "destination": "/docs/ai_security_overview/#ai-exchange-roadmap",
         "type": 302
@@ -795,6 +800,11 @@
       },      {
         "source": "/go/aiprivacy",
         "destination": "/docs/6_privacy",
+        "type": 302
+      },
+      {
+        "source": "/go/conference",
+        "destination": "https://sessionize.com/owasp-global-appsec-eu-2027-cfp-vienn/",
         "type": 302
       },
       {
