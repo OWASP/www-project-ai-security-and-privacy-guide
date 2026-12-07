@@ -313,6 +313,14 @@ Agents with very broad authorised scope can cause harm through jailbreak without
 - [#LEAST MODEL PRIVILEGE](/go/leastmodelprivilege), [#OVERSIGHT](/go/oversight), [#MONITOR USE](/go/monitoruse)
 - [Agent sandboxing and isolation](/go/agentsandboxing)
 
+**References**  
+Useful standards include:
+
+  - ISO 27002 controls 5.15 Access control, 8.2 Privileged access rights and 8.3 Information access restriction. Gap: covers this control fully at the principle level, with the particularity that the boundary is enforced on actions chosen by a model, so it must hold at every tool invocation and not only when an account is provisioned. See [#LEAST MODEL PRIVILEGE](/go/leastmodelprivilege).
+  - ISO 27002 control 8.16 Monitoring activities. Gap: covers detection of escape attempts, with the particularity that monitoring needs to recognise out-of-scope tool calls by an agent that is otherwise authorised.
+  - ISO/IEC 42001 does not cover this threat specifically; B.6.2.6 (AI system operation and monitoring) applies only at a high abstraction level.
+  - EU AI Act Article 15(5) requires high-risk AI systems to be resilient against attempts by unauthorised third parties to alter their use, outputs or performance by exploiting system vulnerabilities. Infrastructure enforcement against agent escape is one way to meet this for agentic systems; the Article does not prescribe it.
+
 ---
 
 ## 4.9. Agent sandboxing and isolation
@@ -344,3 +352,14 @@ Sandbox overhead scales with concurrent agents. Shared inference, credential, po
 **Controls**
 - See [General controls](/go/generalcontrols)
 - [#LIMIT RESOURCES](/go/limitresources), [#RATE LIMIT](/go/ratelimit), [#MONITOR USE](/go/monitoruse)
+
+**References**  
+Useful standards include:
+
+  - ISO 27002 controls 8.20 Networks security and 8.22 Segregation of networks. Gap: covers the network segmentation part fully, with the particularity that each agent is treated as a workload that may be steered by its input, and that services the agent is allowed to reach are part of the isolation assessment.
+  - ISO 27002 control 8.27 Secure system architecture and engineering principles. Gap: covers the design principle of isolation, but on a high abstraction level and without agent-specific guidance.
+  - ISO 27002 controls 8.18 Use of privileged utility programs and 8.19 Installation of software on operational systems. Gap: covers platform enforcement partly; restricting which processes an agent can start, and which files it can reach, needs to be enforced by the sandbox at runtime.
+  - ISO 27002 control 5.17 Authentication information. Gap: covers keeping tool credentials out of the sandbox partly; the particularity is that the agent itself must not be able to read the credentials it uses.
+  - ISO 27002 controls 8.6 Capacity management and 8.10 Information deletion. Gap: covers resource quotas and clean termination partly, at a high abstraction level.
+  - ISO/IEC 42001 does not cover technical isolation; it is a management system standard. B.6.2.6 (AI system operation and monitoring) applies only at a high abstraction level.
+  - EU AI Act Article 15(4) asks for resilience against errors, faults and inconsistencies, which may be achieved through technical redundancy such as fail-safe plans, and Article 15(5) asks for resilience against exploitation of vulnerabilities. Sandboxing supports both for agentic high-risk AI systems by containing the effect of a failure or attack; the Article does not prescribe sandboxing.
