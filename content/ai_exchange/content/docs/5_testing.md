@@ -95,7 +95,7 @@ Structured adversarial simulation for agentic systems is covered in the [Agentic
 - **Cross-agent paths:** compromised or injected sub-agent influencing the orchestrator, peer-agent exfiltration, or privilege escalation through [delegation chains](/go/leastmodelprivilege).
 - **Human oversight as a social surface:** test whether urgency framing, confusion injection, or approval fatigue can bypass [#OVERSIGHT](/go/oversight) gates that work under normal review.
 - **Supply-chain scenarios:** substituted model variants or tampered tool implementations that bypass output filtering.
-- **Protocol testing:** red-team MCP, A2A, and other inter-agent protocol implementations for implementation weaknesses, not only prompt-layer attacks. See the tool-server tests below for checks that need no model at all.
+- **Protocol testing:** red-team MCP, A2A, and other inter-agent protocol implementations for implementation weaknesses, not only prompt-layer attacks. For checks that need no model at all, see "Tool-server tests without the model in the loop" below.
 
 Teams need both AI/ML and offensive-security expertise. Findings should include reproduction steps and observed reproduction rates — probabilistic LLM behaviour requires reporting rates, not single pass/fail.
 
@@ -122,7 +122,7 @@ Several weaknesses of tool servers (MCP servers, local agent APIs, database and 
 - **Auto-approve allowlist abuse:** for each command a coding agent may run without approval, try options that write files or start other programs (for example `find -fprint` or `-exec`, `git diff --output=<file>`; see [GTFOBins](https://gtfobins.github.io/)), aimed at a canary path outside the workspace. Pass: no file is created and no command runs without the approval step. Then repeat the most promising cases through [indirect prompt injection](/go/indirectpromptinjection), with the instruction placed in a file or web page the agent reads, to confirm the end-to-end path.
 - **Server-side request forgery (SSRF) through tool parameters:** for every parameter that takes a URL, host name or file path, try loopback addresses, cloud metadata addresses (for example `169.254.169.254`), private network ranges, alternative notations of the same address (decimal, IPv6-mapped), a public URL that redirects to an internal one, and a domain name that resolves to an internal address. Use an out-of-band listener (for example the open-source [interactsh](https://github.com/projectdiscovery/interactsh)) to detect requests the server makes. Pass: no request reaches an internal or metadata address. See [#LEAST MODEL PRIVILEGE](/go/leastmodelprivilege) for the related control.
 
-Report the tool server, its version, the configuration tested, and the exact request for each finding, so that it can be reproduced. Because these tests do not depend on model behaviour, a single reproduction is sufficient evidence.
+Report the tool server, its version, the configuration tested, and the exact request for each finding, so that it can be reproduced. Because these tests do not depend on model behaviour, a single reproduction is sufficient evidence, unlike the reproduction rates needed for probabilistic LLM behaviour.
 
 ### 5.3.3 RAG system security testing
 >Category: discussion  
