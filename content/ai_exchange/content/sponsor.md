@@ -173,7 +173,6 @@ Join us in our mission to protect society from AI security issues by harnessing 
           description="AI systems are becoming more capable, connected, and autonomous faster than ever before. Against that backdrop, Lockheed Martin is starting a collaboration with OWASP AI Exchange to advance AI security, pairing world-class engineering expertise with open, community-driven knowledge." 
           link="https://www.lockheedmartin.com" 
       >}}
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-8">
       {{< sponsor-card 
           name="Straiker" 
           tier="Gold" 
