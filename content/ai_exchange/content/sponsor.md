@@ -85,6 +85,15 @@ Join us in our mission to protect society from AI security issues by harnessing 
         Our Sponsors
       </h3>
       <div class="flex justify-center items-center flex-wrap gap-4 sm:gap-12">
+        <a href="https://www.lockheedmartin.com/" target="_blank" rel="noopener noreferrer">
+          <img
+            src="/images/lockheedmartinlogo.png"
+            alt="Lockheed Martin sponsor"
+            class="h-8 sm:h-10 md:h-12 w-auto"
+          />
+        </a>
+      </div>    
+      <div class="flex justify-center items-center flex-wrap gap-4 sm:gap-12">
         <a href="https://www.straiker.ai/" target="_blank" rel="noopener noreferrer">
           <img
             src="/images/straikerlogo.png"
@@ -158,7 +167,15 @@ Join us in our mission to protect society from AI security issues by harnessing 
     </h2>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-8">
       {{< sponsor-card 
-          name="Straker" 
+          name="LockheedMartin" 
+          tier="Gold" 
+          logo="/images/sp_lockheedmartinlogo-whitebg.png" 
+          description="AI systems are becoming more capable, connected, and autonomous faster than ever before. Against that backdrop, Lockheed Martin is starting a collaboration with OWASP AI Exchange to advance AI security, pairing world-class engineering expertise with open, community-driven knowledge." 
+          link="https://www.lockheedmartin.com" 
+      >}}
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-8">
+      {{< sponsor-card 
+          name="Straiker" 
           tier="Gold" 
           logo="/images/sp_straiker-removebg-preview.png" 
           description="Transform cybersecurity by building AI-native security solutions to protect our customers from a spectrum of security & safety risks with AI applications & agents." 
