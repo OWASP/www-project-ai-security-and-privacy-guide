@@ -67,7 +67,7 @@ The internal check runs on every PR preview, before the PDF is generated. Extern
 
 The report is grouped by the file to edit: the content page that contains the link, or the layout file for links in the header or footer. Files with broken links come first.
 
-- **BROKEN** fails the check: a missing page or anchor, a `/go/` link without a redirect, or an external URL that returns an error.
-- **NOT VERIFIED** doesn't fail the check: the site blocked the request (for example 403) or timed out. The link may be fine, so check it in a browser.
+- **BROKEN** fails the check: a missing page or anchor, a `/go/` link without a redirect, or an external URL that is gone (404 or 410, a domain that doesn't exist, or a DOI that doesn't exist).
+- **NOT VERIFIED** doesn't fail the check: the site blocked the request (for example 403, or 400 from ai.facebook.com), had a server error, or timed out. The link may be fine, so check it in a browser.
 - DOI links (`doi.org/...`, `dl.acm.org/doi/...`) are checked through the doi.org API, because publishers block automated requests.
 - Links to sites that block every automated check (`BLOCKING_HOSTS` in `check-links.js`, such as LinkedIn and iso.org) are not checked, only counted.
