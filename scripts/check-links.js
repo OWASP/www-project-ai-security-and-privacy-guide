@@ -21,8 +21,10 @@ const SKIP_PATHS = ['/pagefind/'];
 // Hosts whose HTTP status says nothing about the link: preconnect-only hosts, and
 // MITRE ATLAS, which serves every page (valid or not) with status 404 and renders it in the browser
 const SKIP_EXTERNAL_HOSTS = new Set(['fonts.googleapis.com', 'fonts.gstatic.com', 'atlas.mitre.org']);
-// Statuses from sites that block automated requests: reported, but not a failure
-const UNVERIFIABLE_STATUSES = new Set([401, 403, 429, 999]);
+// Only statuses that say the page is gone fail the check. Every other error is reported as
+// "not verified": sites that block automated requests answer with 403, 999 or even 400
+// (ai.facebook.com), and 5xx errors are often temporary.
+const GONE_STATUSES = new Set([404, 410]);
 // Sites (and their subdomains) that block every automated check, so checking them only adds noise.
 // Their links are counted in one line instead of listed. DOI links (doi.org, dl.acm.org/doi/...)
 // are not here: they are checked through the doi.org API instead.
@@ -179,7 +181,7 @@ async function checkExternal() {
         res.body?.cancel();
         if (res.ok) return;
         if (attempt === 0 && (res.status === 429 || res.status >= 500)) { await new Promise(r => setTimeout(r, 3000)); continue; }
-        const bucket = UNVERIFIABLE_STATUSES.has(res.status) ? results.unverified : results.broken;
+        const bucket = GONE_STATUSES.has(res.status) ? results.broken : results.unverified;
         return bucket.push({ url, status: res.status });
       } catch (err) {
         if (attempt === 0) continue;
@@ -251,7 +253,7 @@ function report({ internal, broken = [], unverified = [], blocking = [] }) {
     lines.push('', `Not checked: ${blocking.length} link(s) to sites that block every automated check (${hosts.join(', ')})`);
   }
   lines.push('', `Broken: ${internal.length + broken.length}, not verified: ${unverified.length}`);
-  if (unverified.length) lines.push('NOT VERIFIED: the site blocked the check or timed out, so the link may be fine. Check it in a browser.');
+  if (unverified.length) lines.push('NOT VERIFIED: the site blocked the check, had a server error or timed out, so the link may be fine. Check it in a browser.');
   const text = lines.join('\n');
   console.log(text);
   return text + '\n';
