@@ -536,6 +536,24 @@ blockquote a:hover {
   margin-top: 0.25rem;
 }
 
+/* "Topics on this page" pull-down on mobile: indent each level like the desktop table of
+   contents, with a guide line so it's clear which topics belong together */
+.mobile-toc ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.mobile-toc li {
+  margin: 0.2rem 0;
+}
+
+.mobile-toc ul ul {
+  margin: 0.2rem 0 0.2rem 0.4rem;
+  padding-left: 0.75rem;
+  border-left: 1px solid #c7d2fe;
+}
+
 /* Responsive Design */
 @media (max-width: 1024px) {
   .docs-layout {
