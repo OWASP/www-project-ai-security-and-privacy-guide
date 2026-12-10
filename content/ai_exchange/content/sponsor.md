@@ -68,12 +68,13 @@ Join us in our mission to protect society from AI security issues by harnessing 
     <img
       src="/images/sponserbg.webp"
       alt="Sponsor Graphic"
-      class="w-full h-64 sm:h-80 md:h-96 object-cover rounded-t-xl"
+      class="sponsor-bg absolute inset-0 w-full h-full object-cover rounded-t-xl"
     />
     <!-- Dark Overlay -->
     <div class="absolute inset-0 bg-black bg-opacity-30 rounded-t-xl"></div>
-    <!-- Overlay Content -->
-    <div class="absolute inset-0 flex flex-col justify-center items-center text-center rounded-t-xl p-4 sm:p-6">
+    <!-- Overlay Content: sets the height of the box, so more sponsor rows never spill out.
+         The minimum height is the box's size when the image set it. -->
+    <div class="sponsor-overlay relative min-h-64 sm:min-h-80 md:min-h-96 flex flex-col justify-center items-center text-center rounded-t-xl p-4 sm:p-6">
       <h2 class="text-lg sm:text-2xl md:text-3xl font-bold mb-2 sm:mb-4 text-white">
         Support the Future of AI Security
       </h2>
