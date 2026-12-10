@@ -1222,18 +1222,27 @@ blockquote a:hover {
   .relative.w-full img {
     height: 200px !important;
   }
+
+  /* The sponsor background fills the whole box, however tall its content is (more specific
+     than the 200px image rules, so it wins) */
+  .relative.w-full img.sponsor-bg {
+    height: 100% !important;
+  }
   
-  .absolute.inset-0 h2 {
+  .absolute.inset-0 h2,
+  .sponsor-overlay h2 {
     font-size: 1.25rem !important;
     margin-bottom: 0.75rem;
   }
   
-  .absolute.inset-0 p {
+  .absolute.inset-0 p,
+  .sponsor-overlay p {
     font-size: 0.875rem !important;
     margin-bottom: 1rem;
   }
   
-  .absolute.inset-0 a {
+  .absolute.inset-0 a,
+  .sponsor-overlay a {
     padding: 8px 16px !important;
     font-size: 0.875rem;
     margin-bottom: 1rem;
@@ -1241,6 +1250,12 @@ blockquote a:hover {
   
   .absolute.inset-0 h3 {
     font-size: 1.125rem !important;
+    margin-bottom: 1rem;
+  }
+
+  /* 1rem: the size "Our Sponsors" already had on phones (a later Media rule won before) */
+  .sponsor-overlay h3 {
+    font-size: 1rem !important;
     margin-bottom: 1rem;
   }
   
