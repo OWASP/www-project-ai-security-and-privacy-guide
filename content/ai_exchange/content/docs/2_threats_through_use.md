@@ -1412,7 +1412,7 @@ See the [seven layers section](/go/promptinjectionsevenlayers) on how these cont
     - [NIST AI 100-2: sec. 3.4: Indirect Prompt Injection Attacks](https://csrc.nist.gov/pubs/ai/100/2/e2023/final)
 <!-- OPENCRE_SECTION_CRE_END slug=indirectpromptinjection -->
 - [Illustrative blog by Simon Willison](https://simonwillison.net/2023/Apr/14/worst-that-can-happen/)
-- [the NCC Group discussion](https://research.nccgroup.com/2022/12/05/exploring-prompt-injection-attacks/)
+- [the NCC Group discussion](https://www.nccgroup.com/research/exploring-prompt-injection-attacks/)
 - [How Microsoft defends against indirect prompt injection](https://www.microsoft.com/en-us/msrc/blog/2025/07/how-microsoft-defends-against-indirect-prompt-injection-attacks)
 - [Design Patterns for Securing LLM Agents against Prompt Injections](https://arxiv.org/html/2506.08837v3)
 
@@ -1484,7 +1484,7 @@ This control does not address direct prompt injection where the attacker provide
     - [NIST AI 100-2: sec. 3.4.5: Filtering retrieved inputs](https://csrc.nist.gov/pubs/ai/100/2/e2023/final)
 <!-- OPENCRE_SECTION_CRE_END slug=inputsegregation -->
 - [Simon Willison’s article](https://simonwillison.net/2023/Apr/14/worst-that-can-happen/)
-- [NCC Group discussion](https://research.nccgroup.com/2022/12/05/exploring-prompt-injection-attacks/)
+- [NCC Group discussion](https://www.nccgroup.com/research/exploring-prompt-injection-attacks/)
 
 ---
 

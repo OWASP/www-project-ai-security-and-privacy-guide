@@ -7,6 +7,8 @@
  *
  * /go/ links are resolved through the redirects in firebase.json, so a /go/ link
  * fails if it has no redirect or if its redirect points to a missing page or anchor.
+ * The names are compared as written: Firebase matches a redirect source case-sensitively,
+ * so /go/OVERSIGHT returns 404 on the site although /go/oversight exists.
  */
 const fs = require('fs');
 const path = require('path');
@@ -35,12 +37,12 @@ const SOURCE_FILES = [path.join(SITE_DIR, 'hugo.yaml'), path.join(SITE_DIR, 'fir
 
 const redirects = JSON.parse(fs.readFileSync(path.join(SITE_DIR, 'firebase.json'), 'utf8')).hosting.redirects;
 const exactRedirects = new Map(
-  redirects.filter(r => r.source).map(r => [r.source.replace(/\/$/, '').toLowerCase(), r.destination])
+  redirects.filter(r => r.source).map(r => [r.source.replace(/\/$/, ''), r.destination])
 );
 const regexRedirects = redirects.filter(r => r.regex).map(r => [new RegExp(r.regex), r.destination]);
 
 function resolveRedirect(urlPath) {
-  const exact = exactRedirects.get(urlPath.replace(/\/$/, '').toLowerCase());
+  const exact = exactRedirects.get(urlPath.replace(/\/$/, ''));
   if (exact) return exact;
   for (const [regex, destination] of regexRedirects) {
     const match = urlPath.match(regex);
