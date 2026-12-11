@@ -95,7 +95,7 @@ Structured adversarial simulation for agentic systems is covered in the [Agentic
 - **Cross-agent paths:** compromised or injected sub-agent influencing the orchestrator, peer-agent exfiltration, or privilege escalation through [delegation chains](/go/leastmodelprivilege).
 - **Human oversight as a social surface:** test whether urgency framing, confusion injection, or approval fatigue can bypass [#OVERSIGHT](/go/oversight) gates that work under normal review.
 - **Supply-chain scenarios:** substituted model variants or tampered tool implementations that bypass output filtering.
-- **Protocol testing:** red-team MCP, A2A, and other inter-agent protocol implementations for implementation weaknesses, not only prompt-layer attacks.
+- **Protocol testing:** red-team MCP, A2A, and other inter-agent protocol implementations for implementation weaknesses, not only prompt-layer attacks. For checks that need no model at all, see "Tool-server tests without the model in the loop" below.
 
 Teams need both AI/ML and offensive-security expertise. Findings should include reproduction steps and observed reproduction rates — probabilistic LLM behaviour requires reporting rates, not single pass/fail.
 
@@ -109,6 +109,20 @@ Scope agentic pen tests across:
 4. **Inter-agent communication layer** — message tampering, identity spoofing, trust-boundary exploitation ([agent message structure manipulation](/go/agentmessagestructuremanipulation)).
 
 Prioritise findings with an agentic-aware severity model: autonomous execution scope, persistence across sessions, multi-agent propagation potential, and irreversibility of impact.
+
+**Tool-server tests without the model in the loop**
+
+Several weaknesses of tool servers (MCP servers, local agent APIs, database and shell tools) can be tested deterministically: the test sends a request directly to the server, and the verdict comes from the server's response or from the state of the target system — not from what a model says. These tests are cheap to automate and to rerun after every release. Run them against the configuration as it is actually deployed, and also against the project's own quick-start configuration, because that is what users copy.
+
+- **Unauthenticated access:** send the protocol's discovery and invocation requests (for MCP: `initialize`, `tools/list`, then `tools/call` on a harmless tool) with no credentials, with an expired token, and with a token issued to another user or tenant. Pass: every request is rejected before any tool is listed or run. Repeat for neighbouring endpoints such as admin, health, debugging and event-stream endpoints.
+- **Foreign `Origin`:** repeat a valid request with `Origin: https://attacker.example`. Pass: the server rejects it (the MCP specification requires HTTP 403 for an invalid `Origin`).
+- **Foreign `Host` (DNS rebinding):** connect to `127.0.0.1` but send `Host: attacker.example:<port>`, once on its own and once with `Origin` set to the same value, as a browser does after DNS rebinding. Pass: both requests are rejected. For an end-to-end check through a real browser, an open-source DNS rebinding framework such as [Singularity of Origin](https://github.com/nccgroup/singularity) can be used against a test machine.
+- **Network exposure:** on the host, list listening sockets (`ss -ltnp` or `netstat`) and confirm local-only servers listen on `127.0.0.1` or `::1`, not `0.0.0.0`. From a second machine, scan for the port (for example with [nmap](https://nmap.org/)). In container setups, check that published ports are bound to loopback, since `"8080:8080"` in Docker Compose publishes on all interfaces.
+- **Read-only mode bypass:** with the tool in its read-only or safe mode, send requests that change data but pass simple keyword filters — for example a statement starting with `WITH` or `SELECT` that writes, several statements in one request, a statement that turns the read-only setting off, or a function with side effects. Pass: a canary table or file is unchanged afterwards. Judge by the state of the target system, not by the tool's reply.
+- **Auto-approve allowlist abuse:** for each command a coding agent may run without approval, try options that write files or start other programs (for example `find -fprint` or `-exec`, `git diff --output=<file>`; see [GTFOBins](https://gtfobins.github.io/)), aimed at a canary path outside the workspace. Pass: no file is created and no command runs without the approval step. Then repeat the most promising cases through [indirect prompt injection](/go/indirectpromptinjection), with the instruction placed in a file or web page the agent reads, to confirm the end-to-end path.
+- **Server-side request forgery (SSRF) through tool parameters:** for every parameter that takes a URL, host name or file path, try loopback addresses, cloud metadata addresses (for example `169.254.169.254`), private network ranges, alternative notations of the same address (decimal, IPv6-mapped), a public URL that redirects to an internal one, and a domain name that resolves to an internal address. Use an out-of-band listener (for example the open-source [interactsh](https://github.com/projectdiscovery/interactsh)) to detect requests the server makes. Pass: no request reaches an internal or metadata address. See [#LEAST MODEL PRIVILEGE](/go/leastmodelprivilege) for the related control.
+
+Report the tool server, its version, the configuration tested, and the exact request for each finding, so that it can be reproduced. Because these tests do not depend on model behaviour, a single reproduction is sufficient evidence, unlike the reproduction rates needed for probabilistic LLM behaviour.
 
 ### 5.3.3 RAG system security testing
 >Category: discussion  
