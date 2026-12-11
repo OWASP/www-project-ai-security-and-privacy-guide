@@ -816,6 +816,16 @@
         "regex": "^/goto/([^/]+)/?$",
         "destination": "/go/:1",
         "type": 302
+      },
+      {
+        "regex": "^/homepage_old/?$",
+        "destination": "/",
+        "type": 301
+      },
+      {
+        "regex": "^/media_old/?$",
+        "destination": "/media/",
+        "type": 301
       }
     ]
   }

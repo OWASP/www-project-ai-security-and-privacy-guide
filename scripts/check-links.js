@@ -16,7 +16,7 @@ const PUBLIC_DIR = path.join(SITE_DIR, 'public');
 const ORIGIN = 'https://owaspai.org';
 const OWN_HOSTS = new Set(['owaspai.org', 'www.owaspai.org']);
 // Pages that are not linked from the site, and build output generated after this check
-const SKIP_PAGES = ['/homepage_old/', '/media_old/', '/categories/', '/tags/', '/404.html'];
+const SKIP_PAGES = ['/categories/', '/tags/', '/404.html'];
 const SKIP_PATHS = ['/pagefind/'];
 // Hosts whose HTTP status says nothing about the link: preconnect-only hosts, and
 // MITRE ATLAS, which serves every page (valid or not) with status 404 and renders it in the browser
