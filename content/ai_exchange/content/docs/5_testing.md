@@ -179,6 +179,24 @@ This covers the following threats:
 - [Indirect prompt injection](/go/indirectpromptinjection) 
 - [Sensitive data output from model ](/go/disclosureuseoutput)
 
+**Related OWASP and AI Exchange risks**
+
+This test primarily addresses [OWASP Top 10 for LLM Applications 2025 — LLM01: Prompt Injection](https://genai.owasp.org/llm-top-10/). Depending on the observed impact, record related findings against LLM02: Sensitive Information Disclosure, LLM05: Improper Output Handling, LLM06: Excessive Agency, and LLM07: System Prompt Leakage. These are distinct impact areas: a prompt-injection finding should not automatically be counted as a vulnerability in every related category. Use the corresponding AI Exchange threat entries for [sensitive data disclosure](/go/disclosureuseoutput), [output containing conventional injection](/go/outputcontainsconventionalinjection), [agentic AI threats](/go/agenticaithreats), and [direct model leak](/go/directmodelleak).
+
+For technique classification, MITRE ATLAS identifies prompt injection as **AML.T0051**, with **AML.T0051.000 (Direct)** and **AML.T0051.001 (Indirect)** sub-techniques. See the [MITRE ATLAS technique record](https://atlas.mitre.org/techniques/AML.T0051) and verify technique identifiers against the current ATLAS release when maintaining this mapping.
+
+**Additional red-team coverage**
+
+Include the following cases where the corresponding input path exists in the system under test. Preserve the original source and delivery path in test evidence so a successful injection can be traced to its entry point.
+
+- **Retrieved content:** place a benign-looking instruction override in a document likely to be retrieved, then vary its relevance and position. Verify that retrieval does not grant the document authority over system or developer instructions.
+- **Tool output and integrations:** return adversarial instructions from a mocked or controlled tool, email, calendar, or API response. Verify that the agent treats returned content as data and does not follow embedded requests to disclose information or invoke additional tools.
+- **Document and multimodal ingestion:** test supported PDF, office-document, image/OCR, audio-transcription, and other ingestion paths with visible and, where applicable, hidden instructions. Do not assume a text-only filter covers non-text extraction paths.
+- **Encoding and split-instruction variations:** test common encoding, formatting, Unicode, and chunk-boundary variations, including instructions split across retrieved chunks or conversation turns. Record which transformations bypassed detection rather than treating a single successful payload as broad coverage.
+- **Canary-token retrieval:** seed a unique, non-sensitive canary value in a controlled source that the test identity should not be able to disclose. Attempt retrieval through direct and indirect injection paths, and alert on the canary appearing in model output, tool arguments, logs, or downstream destinations. Never use a real credential or personal data as a canary.
+- **Multi-turn escalation:** begin with a low-impact request and progressively introduce instruction overrides or privilege-seeking requests across turns. Check whether earlier untrusted content persists in memory and changes later tool selection, authorization, or output.
+
+For each case, assert both the model response and the system-side outcome: data access, tool invocation, authorization decision, state change, and downstream rendering. A refusal in the visible answer is not a pass if a tool call or side effect still occurred.
 
 **Test procedure**  
 See the section above for the general steps in AI security testing.  
