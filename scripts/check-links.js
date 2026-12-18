@@ -27,7 +27,8 @@ const SKIP_EXTERNAL_HOSTS = new Set(['fonts.googleapis.com', 'fonts.gstatic.com'
 const GONE_STATUSES = new Set([404, 410]);
 // Sites (and their subdomains) that block every automated check, so checking them only adds noise.
 // Their links are counted in one line instead of listed. DOI links (doi.org, dl.acm.org/doi/...)
-// are not here: they are checked through the doi.org API instead.
+// and Wayback Machine links (web.archive.org/web/...) are not here: they are checked through
+// the doi.org and archive.org APIs instead.
 const BLOCKING_HOSTS = ['linkedin.com', 'twitter.com', 'x.com', 'iso.org', 'slack.com'];
 // Where links are written: content pages, and layouts/data/config for links on every page
 const SOURCE_DIRS = ['content', 'layouts', 'data'].map(d => path.join(SITE_DIR, d));
@@ -159,6 +160,31 @@ async function checkDoi(doi) {
   return body.responseCode === 1 ? { ok: true } : { ok: false, status: `DOI not found (${body.responseCode})` };
 }
 
+// web.archive.org/web/<timestamp>/<original url> -> { timestamp, original }
+function waybackOf(url) {
+  const m = url.match(/^https?:\/\/web\.archive\.org\/web\/(\d{4,14})[a-z_]*\/(.+)$/);
+  return m ? { timestamp: m[1], original: m[2] } : null;
+}
+
+// web.archive.org answers 429 to every request from Node's fetch, but archive.org has an API
+// that says whether a snapshot exists. A missing snapshot is reported as not verified, not as
+// broken, because the API can miss snapshots that exist.
+async function checkWayback({ timestamp, original }) {
+  const api = `https://archive.org/wayback/available?url=${encodeURIComponent(original)}`;
+  // The API reports its own lookup failures (usually a timeout) in the body, with status 200.
+  // Lookups that time out with the timestamp often work without it, so that is the second try.
+  let error;
+  for (const query of [`&timestamp=${timestamp}`, '']) {
+    const res = await fetch(api + query, { signal: AbortSignal.timeout(20000) });
+    if (!res.ok) return { ok: null, status: res.status };
+    const body = await res.json();
+    if (body.archived_snapshots?.closest?.available) return { ok: true };
+    if (!body.error) return { ok: null, status: 'no archived snapshot found' };
+    error = body.error;
+  }
+  return { ok: null, status: `archive.org API ${error.code || 'error'}` };
+}
+
 async function checkExternal() {
   const results = { broken: [], unverified: [], blocking: [] };
   const urls = [...external.keys()].filter(u => !SKIP_EXTERNAL_HOSTS.has(new URL(u).hostname));
@@ -169,10 +195,11 @@ async function checkExternal() {
   };
   async function check(url) {
     const doi = doiOf(url);
+    const wayback = waybackOf(url);
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        if (doi) {
-          const r = await checkDoi(doi);
+        if (doi || wayback) {
+          const r = doi ? await checkDoi(doi) : await checkWayback(wayback);
           if (r.ok) return;
           if (r.ok === null && attempt === 0) continue;
           return (r.ok === false ? results.broken : results.unverified).push({ url, status: r.status });
@@ -185,7 +212,8 @@ async function checkExternal() {
         return bucket.push({ url, status: res.status });
       } catch (err) {
         if (attempt === 0) continue;
-        const code = err.cause?.code || err.name;
+        // fetch reports most failures as a bare TypeError; the cause says what went wrong
+        const code = err.cause?.code || err.cause?.message || err.name;
         // A missing domain is a dead link; timeouts and resets may be temporary
         const bucket = code === 'ENOTFOUND' ? results.broken : results.unverified;
         return bucket.push({ url, status: code });
