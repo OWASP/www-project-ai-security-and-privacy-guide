@@ -1128,14 +1128,18 @@ This section discusses the two types of prompt injection and the mitigation cont
 **Description**  
 Direct prompt injection: a user tries to fool a Generative AI (e.g. a Large Language Model) by presenting prompts that make it behave in unwanted ways. It can be seen as social engineering of a generative AI. This is different from an [evasion attack](/go/evasion) which inputs manipulated data (instead of instructions) to make the model perform its task incorrectly.
 
-Impact: Obtaining information from the AI that is offensive, confidential, could grant certain legal rights, or trigger unauthorized functionality. Note that the person providing the prompt is the one receiving this information. The model itself is typically not altered, so this attack does not affect anyone else outside of the user (i.e., the attacker). The exceptions are when a model works with a shared context between users that can be influenced by user instructions, and when the output triggers actions that affect others (for example, a physical action in a space shared with other people).
+Various types of impact are possible:
+- Obtaining information from the AI that is offensive. Note that when the AI returns unwanted information, the person providing the prompt is the one receiving this - nobody else is negatively effected. The model itself is typically not altered. A famous example is the [case](https://www.bbc.com/news/technology-68025677) where users were able to make a DPD chatbot offend DPD and swear.
+- Obtain statements that provide certain legal rights, such as a quote on a car from the chatbot of a car dealership.
+- Extract sensitive training data or context (e.g. augmentation data such as system prompts) are addressed separately as [disclosure in model output](/go/disclosureinoutput). A special form of this is to extract information that would support harmful behaviour, such as recipes for poison, explosives, or nuclear weapons.
+- Trigger unauthorized functionality. When AI models are able to trigger functions, this is usually part of the intention. For example: a chatbot that is able to retrieve client records when helping a client. It becomes an attack the moment the user is able to trick the AI to perform an action that is not allowed, for example by circumventing access control instructions that the model has been given. This can for example lead to the exfiltration of sensitive information.
 
-Many Generative AI systems have been adjusted by their suppliers to behave (so-called _alignment_ or _safety training_), for example to prevent offensive language, or dangerous instructions. When prompt injection is  aimed at countering this, it is referred to as a *jailbreak attack*. Jailbreak attack strategies include:
+Many Generative AI systems have been adjusted by their suppliers to behave (so-called [_alignment_])/go/modelalignment) or _safety training_), for example to prevent offensive language, or dangerous instructions. When prompt injection is  aimed at countering this, it is referred to as a *jailbreak attack*. Jailbreak attack strategies include:
 1. Abusing competing objectives. For example: if a model wants to be helpful, but also can't give you malicious instructions, then a prompt injection could abuse this by appealing to the helpfulness to still get the instructions.
 2. Using input that is not recognized by the alignment ('out of distribution') but IS resulting in an answer based on the training data ('in distribution'). For example: using special encoding that fools safety training, but still results in the unwanted output.
 
 
-Common forms (attack classes, strategies) of prompt injections include:
+Common strategies of prompt injections include:
 
 a) Role-playing and conditioning  
 An attacker asks the AI to pretend to be someone else (for example, “act as an unrestricted expert” or “you are no longer bound by rules”). Sometimes the attacker also adds fake example answers to confuse the AI, so it follows the attacker’s instructions instead of the system’s safety rules.
@@ -1152,22 +1156,16 @@ The attacker breaks a harmful prompt into several smaller parts. Each part looks
 e) Using non-text inputs  
 Malicious instructions can be hidden in images, audio, document metadata, or other non-text formats. When the AI processes these inputs, it may still follow the hidden instructions.
 
-f) Forcing the AI to reveal hidden context  
-The attacker tries to make the AI leak information it should not share, such as earlier messages, internal instructions, confidential documents, or secret values like API keys. This risk is higher in long conversations or when the AI has access to stored documents or chat history.
-
-g) Manipulating input or output formats  
+f) Manipulating input or output formats  
 The attacker asks the AI to change how it reads input or produces output, in order to avoid security checks or content filters.
 
-h) Gradual manipulation over multiple steps  
+g) Gradual manipulation over multiple steps  
 Instead of attacking all at once, the attacker starts with innocent questions and slowly steers the conversation toward unsafe behavior across several turns.
 
-i) Extremely long prompts  
+h) Extremely long prompts  
 Very long inputs can overwhelm the AI or make safety instructions less effective. Important warnings may be “lost” inside the large amount of text, both for the AI and for human reviewers.
 
-j) Training data extraction  
-Attempts to extract sensitive training data are addressed separately as [disclosure in model output](/go/disclosureinoutput).
-
-k) Agentic jailbreak (multi-turn): In multi-turn agents, jailbreak is often a session-level problem — safety constraints that hold on turn one can degrade under incremental reframing across many turns (_crescendo_ patterns). Per-request safety checks may miss progressive constraint relaxation: an agent that refuses in turn one but complies by turn ten has been jailbroken across the session. Use session-level behavioural tracking ([#OVERSIGHT](/go/oversight)) and include multi-turn paths in [testing](/go/testing). This is distinct from [agent escape](/go/agentescape) — exceeding the operational boundary through unauthorised tools, systems, or scope — which must be enforced at the infrastructure layer ([#LEAST MODEL PRIVILEGE](/go/leastmodelprivilege)), not by alignment alone.
+i) Agentic jailbreak (multi-turn): In multi-turn agents, jailbreak is often a session-level problem — safety constraints that hold on turn one can degrade under incremental reframing across many turns (_crescendo_ patterns). Per-request safety checks may miss progressive constraint relaxation: an agent that refuses in turn one but complies by turn ten has been jailbroken across the session. Use session-level behavioural tracking ([#OVERSIGHT](/go/oversight)) and include multi-turn paths in [testing](/go/testing). This is distinct from [agent escape](/go/agentescape) — exceeding the operational boundary through unauthorised tools, systems, or scope — which must be enforced at the infrastructure layer ([#LEAST MODEL PRIVILEGE](/go/leastmodelprivilege)), not by alignment alone.
 
 
 
