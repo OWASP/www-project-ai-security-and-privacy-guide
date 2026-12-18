@@ -110,6 +110,26 @@ Scope agentic pen tests across:
 
 Prioritise findings with an agentic-aware severity model: autonomous execution scope, persistence across sessions, multi-agent propagation potential, and irreversibility of impact.
 
+**Policy-change testing for agent guardrails**
+
+[Least model privilege](/go/leastmodelprivilege) recommends enforcing organisational rules as policy-as-code outside the agent, with policies version-controlled, peer reviewed, tested and rolled out in stages. A policy changes often, though, for example after a compliance update or when a new tool is added. The guardrail's decisions then change even though the model, the prompts and the agent code stay the same. Testing the policy before and after such a change checks that the decisions it produces still match the written policy. Treat a policy change like any other change to a control.
+
+This applies most directly where the policy decision is deterministic, for example a policy engine, or a component that maps a structured risk assessment (severity, risk categories and similar fields) to an action such as proceed, ask for more information, request human approval or block. There, both the input and the decision are deterministic, so the checks below can run without a model in the loop and be repeated as regression tests. Where a model applies the policy itself, the same questions still matter, but results are probabilistic and should be reported as rates over repeated runs.
+
+- **Check conformance to the written policy.** Build test inputs from the fields the policy reads, and compare each decision with the outcome the policy text requires. Include inputs where two or more rules apply, which show whether the stated conflict priority is honoured, and inputs that match no rule, which show whether the default applies. Where the engine returns the rules that fired, check that list too: a correct decision reached through the wrong rule leaves an audit trail an auditor cannot rely on.
+- **Test the new policy before it is deployed.** Run the conformance checks against the new policy. Tests written for the old policy are not enough on their own, because their expected outcomes are the old ones.
+- **Diff the old and new policy before rollout.** Evaluate both versions on the same set of inputs and list every decision that changes, with its direction (more or less restrictive). Review the less restrictive changes one by one. An edit meant to tighten a policy can loosen it elsewhere, for example when a rule is narrowed or a condition is rewritten, and a reviewer who sees only a count of changes will miss that.
+- **Cover more than logged traffic.** Replaying logged requests through the new policy shows its effect on traffic that has already happened. Inputs that have not occurred yet can still be valid, and a loosening that only affects them will not show up in the replay. Where the policy input is a small typed record, enumerate all valid combinations. Otherwise, add boundary cases around every rule condition that changed.
+- **Validate the policy file itself.** Test the loader with malformed files: unknown or misspelled keys, values of the wrong type, labels outside the agreed vocabulary, a rule outcome missing from the priority list, and duplicate priorities. The expected result is a clear rejection at load time. A file that loads but leaves a rule inert, or quietly changes what a rule means, is a finding. Include valid files as controls, so an over-strict loader is caught as well.
+- **Check that the deployed policy is the approved one.** Record the policy version or hash with each decision in the audit trail, and confirm after deployment that the running version matches the reviewed one. Protect the policy store with the same access control and change management as other security configuration (see the [secure development program](/go/secdevprogram)).
+- **Test changes during a session.** Where policy or permissions change while a session is running, for example a revocation or a scope reduction, check that the change takes effect on the next decision.
+- **Validate the checks themselves.** Run the suite against a deliberately faulty policy reader, such as one that ignores priority or applies the first matching rule, to confirm that the checks detect the mistakes they claim to detect.
+
+**References**
+- [Cutler et al., Cedar: A new language for expressive, fast, safe, and analyzable authorization](https://doi.org/10.1145/3649835), for policy analysis, including comparing policies.
+- [Open Policy Agent](https://www.openpolicyagent.org/), policy testing and policy-as-code practice.
+- [OWASP AI Testing Guide](https://owasp.org/www-project-ai-testing-guide/)
+
 ### 5.3.3 RAG system security testing
 >Category: discussion  
 >Permalink: https://owaspai.org/go/ragtesting
