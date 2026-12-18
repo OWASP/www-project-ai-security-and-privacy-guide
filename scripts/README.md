@@ -70,4 +70,5 @@ The report is grouped by the file to edit: the content page that contains the li
 - **BROKEN** fails the check: a missing page or anchor, a `/go/` link without a redirect, or an external URL that is gone (404 or 410, a domain that doesn't exist, or a DOI that doesn't exist).
 - **NOT VERIFIED** doesn't fail the check: the site blocked the request (for example 403, or 400 from ai.facebook.com), had a server error, or timed out. The link may be fine, so check it in a browser.
 - DOI links (`doi.org/...`, `dl.acm.org/doi/...`) are checked through the doi.org API, because publishers block automated requests.
+- Wayback Machine links (`web.archive.org/web/...`) are checked through the archive.org availability API, because web.archive.org answers 429 to the checker's requests.
 - Links to sites that block every automated check (`BLOCKING_HOSTS` in `check-links.js`, such as LinkedIn and iso.org) are not checked, only counted.
