@@ -14,15 +14,16 @@ References on specific topics can be found throughout the content of AI Exchange
 
 ## 📚 Journal & Conference Papers
 
-> Publications authored or co-authored by members of the [OWASP AI Exchange](https://owaspai.org/) team.
+> Featured publications, authored or co-authored by members of the [OWASP AI Exchange](https://owaspai.org/) team.
 
 ---
 
 | # | Title | Authors | Venue / Publisher | Year | DOI / Link |
 |---|-------|---------|-------------------|------|------------|
-| 1 | *Ransomware Attacks on AI Systems: a Cross-Domain Threat and Control Analysis* | *Behnaz Karimi, Yuvaraj Govindarajulu* | IEEE | *2026* | [10.1109/ISDFS69419.2026.11459071](https://ieeexplore.ieee.org/document/11459071) |
-| 2 | *Lifecycle-Integrated Security for AI-Cloud Convergence in Cyber-Physical Infrastructure* | *S M Zia Ur Rashid et. al* | IEEE | *2026* | [10.1109/ISDFS69419.2026.11458983](https://ieeexplore.ieee.org/abstract/document/11458983) |
-| 3 | *Securing Agentic AI: Threats, Risks and Mitigation* | *S M Zia Ur Rashid et. al* | Springer | *2026* | [10.1007/978-981-95-3701-3_44](https://link.springer.com/chapter/10.1007/978-981-95-3701-3_44) |
+| 1 | *LASER: Layered Assessment of Supply-Chain Exposure and Recovery for Critical Energy Systems* | *S M Zia Ur Rashid et. al* | MDPI | *2026* | [10.3390/electronics15245894](https://www.mdpi.com/2079-9292/15/24/5894) |
+| 2 | *Ransomware Attacks on AI Systems: a Cross-Domain Threat and Control Analysis* | *Behnaz Karimi, Yuvaraj Govindarajulu* | IEEE | *2026* | [10.1109/ISDFS69419.2026.11459071](https://ieeexplore.ieee.org/document/11459071) |
+| 3 | *Lifecycle-Integrated Security for AI-Cloud Convergence in Cyber-Physical Infrastructure* | *S M Zia Ur Rashid et. al* | IEEE | *2026* | [10.1109/ISDFS69419.2026.11458983](https://ieeexplore.ieee.org/abstract/document/11458983) |
+| 4 | *Securing Agentic AI: Threats, Risks and Mitigation* | *S M Zia Ur Rashid et. al* | Springer | *2026* | [10.1007/978-981-95-3701-3_44](https://link.springer.com/chapter/10.1007/978-981-95-3701-3_44) |
 
 ---
 
@@ -48,6 +49,7 @@ References on specific topics can be found throughout the content of AI Exchange
 
 ## Overviews of AI Security/Privacy Incidents:
 ---
+- [GenAI & Agentic AI Security Incidents](https://emmanuelgjr.github.io/genai_incidents/)
 - [AVID AI Vulnerability database](https://avidml.org/)
 - [Sightline - AI/ML Supply Chain Vulnerability Database](https://sightline.protectai.com/)
 - [OECD AI Incidents Monitor (AIM)](https://oecd.ai/en/incidents)
