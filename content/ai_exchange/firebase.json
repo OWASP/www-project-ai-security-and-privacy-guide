@@ -808,6 +808,16 @@
         "type": 302
       },
       {
+        "source": "/go/chinese",
+        "destination": "https://owaspai.org/OWASP-AI-Exchange-Chinese.pdf",
+        "type": 302
+      },
+      {
+        "source": "/go/中文",
+        "destination": "https://owaspai.org/OWASP-AI-Exchange-Chinese.pdf",
+        "type": 302
+      },
+      {
         "source": "/go/:subject/",
         "destination": "/go/:subject",
         "type": 302
