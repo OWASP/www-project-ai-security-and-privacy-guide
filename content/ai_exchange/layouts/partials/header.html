@@ -47,14 +47,19 @@
 
     <!-- Header Actions -->
     <div class="header-actions">
-      <!-- Download PDF Button -->
-      <a href="/OWASP-AI-Exchange.pdf" target="_blank" rel="noopener noreferrer" class="download-pdf-btn desktop-only" title="Download Full PDF">
+      <!-- Download English PDF Button -->
+      <a href="/OWASP-AI-Exchange.pdf" target="_blank" rel="noopener noreferrer" class="download-pdf-btn desktop-only" title="Download Full English PDF">
         <svg class="download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
           <polyline points="7 10 12 15 17 10"></polyline>
           <line x1="12" y1="15" x2="12" y2="3"></line>
         </svg>
         <span>PDF</span>
+      </a>
+
+      <!-- Download Chinese PDF Button -->
+      <a href="/go/chinese" target="_blank" rel="noopener noreferrer" class="download-pdf-btn desktop-only" title="Download Full Chinese PDF">
+        <span>中文</span>
       </a>
 
       <!-- Desktop Social Icons -->
@@ -170,16 +175,23 @@
           </svg> Search
                   </button>
               </li>
-              <!-- Download PDF Link (Mobile) -->
-              <li class="mobile-nav-item">
-                <a href="/OWASP-AI-Exchange.pdf" class="mobile-nav-link text-center">
-                  <svg class="download-icon inline mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                    <polyline points="7 10 12 15 17 10"></polyline>
-                    <line x1="12" y1="15" x2="12" y2="3"></line>
-                  </svg> Download PDF
-                </a>
-              </li>
+      <!-- Download PDF Link (Mobile) -->
+      <li class="mobile-nav-item">
+        <a href="/OWASP-AI-Exchange.pdf" class="mobile-nav-link text-center">
+          <svg class="download-icon inline mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg> Download PDF
+        </a>
+      </li>
+       <!-- Chinese Link (Mobile) -->
+      <li class="mobile-nav-item">
+        <a href="/go/chinese" class="mobile-nav-link text-center">
+          中文 - Chinese
+        </a>
+      </li>
+
             </ul>
           </nav>
   <!-- Mobile Social Icons -->
@@ -313,6 +325,7 @@
   left: 0;
   width: 100vw;
   height: 100vh;
+  height: 100dvh; /* the visible height: 100vh includes the area behind a phone's address bar */
   background: #002843;
   background-image: 
     radial-gradient(circle at 25% 25%, rgba(255, 255, 255, 0.1) 1px, transparent 1px),
@@ -326,7 +339,16 @@
   flex-direction: column;
   justify-content: space-between;
   padding: 0;
-  overflow: hidden;
+  /* scroll when the menu is taller than the screen, so no item is ever out of reach */
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.mobile-menu-header,
+.mobile-navigation,
+.mobile-social-icons {
+  flex-shrink: 0;
 }
 
 .mobile-menu-overlay.active {
@@ -338,7 +360,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 2rem 2rem 1rem 2rem;
+  padding: 1.25rem 1.5rem 1rem 1.5rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   position: relative;
 }
@@ -397,11 +419,11 @@
 
 /* Mobile Navigation */
 .mobile-navigation {
-  flex: 1;
+  flex: 1 0 auto;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 2rem;
+  padding: 1rem 2rem;
 }
 
 .mobile-nav-list {
@@ -422,8 +444,8 @@
   text-decoration: none;
   font-weight: 500;
   font-size: 1.25rem;
-  padding: 1.5rem 1rem;
-  margin: 0.5rem 1rem;
+  padding: 0.75rem 1rem;
+  margin: 0.25rem 1rem;
   border-radius: 8px;
   transition: all 0.3s ease;
   position: relative;
@@ -451,7 +473,7 @@
   display: flex;
   justify-content: center;
   gap: 2rem;
-  padding: 2rem;
+  padding: 1.25rem 2rem;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
