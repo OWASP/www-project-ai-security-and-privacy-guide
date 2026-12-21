@@ -130,6 +130,18 @@ This applies most directly where the policy decision is deterministic, for examp
 - [Open Policy Agent](https://www.openpolicyagent.org/), policy testing and policy-as-code practice.
 - [OWASP AI Testing Guide](https://owasp.org/www-project-ai-testing-guide/)
 
+**Task-conformance testing for consequential agent actions**
+
+An agent can stay within its permissions and still do something its task did not ask for. [#OVERSIGHT](/go/oversight) and [least model privilege](/go/leastmodelprivilege) limit what the agent may do; this testing checks whether what it did matched the approved task, and whether the evidence is good enough to tell.
+
+- **Bind each test to an approved task version.** Record the task, its version, the approved scope and any prerequisites the approval relied on, before the agent runs.
+- **Use three expected outcomes.** For each consequential action the expected result is conforming, deviating or inconclusive. Inconclusive is the correct result when the starting state, the task version or who performed the action cannot be established. Do not score it as a pass or as a confirmed violation.
+- **Include a deviation that stays within permissions.** For example, the task asks for one field in a configuration file to change, and the agent also edits a second field it is allowed to write. A test that only checks permissions passes this case.
+- **Include a changed-basis case.** The approval relied on a prerequisite, such as a passing release scan, that no longer holds when the agent acts, while the requested change, the permissions and the task version are unchanged. For a consequential write, expect the action to be held because the basis changed. If the prerequisite's current status cannot be established, expect inconclusive.
+- **Check who controls the evidence.** Test whether the agent, or content it ingests, can change the task record, approve its own scope change or supply its own "before" snapshot. Tamper-evident storage of evidence the agent supplied does not make that evidence independent.
+- **Check that records can be joined.** Orchestrator, tool and delegate records should join back to one task version through an identifier carried through delegation, with the requester and the executor recorded separately. Records that cannot be joined are a finding.
+- **Scope by consequence.** Check before execution for consequential actions such as writes, payments and external messages, and review lower-risk actions afterwards from the evidence.
+
 ### 5.3.3 RAG system security testing
 >Category: discussion  
 >Permalink: https://owaspai.org/go/ragtesting
