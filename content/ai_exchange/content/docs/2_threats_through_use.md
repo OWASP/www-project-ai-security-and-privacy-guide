@@ -1542,6 +1542,8 @@ Potential source of the sensitive data include:
 - Sensitive data that was part of the model's training set. This data can for example be personal data, company secrets, but also copyrighted text or images (see [Copyright](/go/copyright)). Once training data is in a GenAI model, original variations in access rights cannot be controlled anymore. ([OWASP for LLM 02: Sensitive Information Disclosure](https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/))
 - Input to the model, including augmentation data (data that was inserted by the system) - which especially for generative AI can easily leak in the output. If this is a user's prompt to a chatbot, then it is no problem that the user sees input. If it is augmented data, it is essential that the system ensures the user is authorized to see it. Data can be augmented from a data source, from tool calls, from system prompts or agent memory. System prompts may contain sensitive elements and agent memory should not include results from other user sessions that had more access rights than the current user.
 
+This includes derived results: a summary, aggregate or cached answer built from restricted source data can be stored in shared agent memory without inheriting the sources' access labels, and later retrieved — by direct fetch or by search — by a principal who was never entitled to those sources. Per-response output checks do not catch this, because the stored item itself carries no label tying it to its sources.
+
 The disclosure is caused by an unintentional fault of including this data, and exposed through normal use or through provocation by an attacker using the system. See [MITRE ATLAS - LLM Data Leakage](https://atlas.mitre.org/techniques/AML.T0057)
 
 **Controls specific for sensitive data output from model:**
@@ -1554,6 +1556,7 @@ The disclosure is caused by an unintentional fault of including this data, and e
   - [#MODEL ACCESS CONTROL](/go/modelaccesscontrol) to reduce the number of potential attackers to a minimum
 - Specifically for Sensitive data output from model:
   - [#SENSITIVE OUTPUT HANDLING](/go/sensitiveoutputhandling) - discussed below
+  - Lineage-gated agent-memory retrieval (see #SENSITIVE OUTPUT HANDLING below) - deny a stored derived result when any source it was derived from is outside the requester's entitlement
 
 #### #SENSITIVE OUTPUT HANDLING
 >Category: runtime information security control for input threats  
@@ -1582,6 +1585,7 @@ Sensitive output handling is applicable in case:
 - **Filter streamed output across chunk boundaries:** When output is streamed to the user in chunks (e.g. token by token), a sensitive value can be split across two or more chunks so that no single chunk matches. Filtering each chunk on its own, or adding a fixed number of characters from the previous chunk before filtering, does not prevent this: by the time the combined text is checked, the first part has already been sent - even though the filter may log a successful detection. Hold back text until no match can still extend into it, or buffer up to a sentence or response boundary, and stop the output rather than release held text when the buffer reaches its size limit while a match may still be open. A useful test: for every way of splitting the same text into chunks, the streamed output should equal the output of filtering the whole text at once.
 - **Log:** Logging of detections is key, and if confidence in the detection is low, it can be marked with an alert to pick up later.
 - **Detect recitation of training data:** Where feasible, recitation checks can be applied to identify whether long strings or sequences in model output appear in an indexed set of training data, including pretraining and fine-tuning datasets. This can help identify unintended memorization and potential data leakage.
+- **Gate agent-memory retrieval on derivation lineage:** When a result derived from source data (a summary, aggregate or cached answer) is written to shared agent memory, record the sources it was derived from. At retrieval time — both direct fetch and search — deny the item if any recorded source is outside the requester's entitlement, and fail closed when lineage is incomplete rather than serving the item unlabelled. Test this by seeding a restricted source, having one principal produce a derived summary, and probing as an unentitled principal by fetch and by search. When lineage is backfilled for items already stored, replay the retrieval log to find derived items already served to unentitled principals and notify the source owner. The control depends on lineage completeness — in published benchmarks, leakage of 18.8–25.5% without the control closed only at roughly 75–90% recorded lineage — and it does not address inference from data the requester is already permitted to see.
 - **Use GenAI for detection**: In case natural language allows for too many variations, synonyms, and indirect phrasing, then semantic interpretation using language models can complement rules-based approaches and improve robustness. A variant of this is to use [#MODEL ALIGNMENT](/go/modelalignment) (e.g., system prompts) to prevent sensitive output - which suffers from inherent limitations.
 - Follow the guidance in [#MONITOR USE](/go/monitoruse) regarding detection considerations and response options.
 
@@ -1621,6 +1625,7 @@ Providing models with instructions not to disclose certain data (for example via
 <!-- OPENCRE_SECTION_CRE_END slug=sensitiveoutputhandling -->
 - [Split-Boundary Leaks in Streaming Guardrails](https://doi.org/10.5281/zenodo.22909585) ([web version](https://llmshieldproxy.com/docs/split-boundary-leaks/)): report on the same defect found independently in four LLM streaming stacks, and the invariant a streaming filter must satisfy
 - [chunk-invariance](https://pypi.org/project/chunk-invariance/) ([npm](https://www.npmjs.com/package/chunk-invariance)): a test that checks a streaming filter gives the same result at every split point
+- Sangaraju & Vissa, "Lineage-Aware Memory Governance," IEEE Access 2026, [doi:10.1109/ACCESS.2026.3730363](https://doi.org/10.1109/ACCESS.2026.3730363) — derived-data leakage through agent memory and the lineage-gated retrieval control above.
 
 Useful standards include:
 
