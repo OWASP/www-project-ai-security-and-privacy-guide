@@ -1537,7 +1537,10 @@ The model discloses sensitive training data or is abused to do so.
 >Permalink: https://owaspai.org/go/disclosureinoutput
 
 **Description**  
-The output of the model may contain sensitive data from the training set or input (which may include augmentation data). For example, a large language model (GenAI) generating output including personal data that was part of its training set. Furthermore, GenAI can output other types of sensitive data, such as copyrighted text or images (see [Copyright](/go/copyright)). Once training data is in a GenAI model, original variations in access rights cannot be controlled anymore. ([OWASP for LLM 02: Sensitive Information Disclosure](https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/))
+The output of the model may contain sensitive data from the training set or input (which may include augmentation data). 
+Potential source of the sensitive data include:
+- Sensitive data that was part of the model's training set. This data can for example be personal data, company secrets, but also copyrighted text or images (see [Copyright](/go/copyright)). Once training data is in a GenAI model, original variations in access rights cannot be controlled anymore. ([OWASP for LLM 02: Sensitive Information Disclosure](https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/))
+- Input to the model, including augmentation data (data that was inserted by the system) - which especially for generative AI can easily leak in the output. If this is a user's prompt to a chatbot, then it is no problem that the user sees input. If it is augmented data, it is essential that the system ensures the user is authorized to see it. Data can be augmented from a data source, from tool calls, from system prompts or agent memory. System prompts may contain sensitive elements and agent memory should not include results from other user sessions that had more access rights than the current user.
 
 The disclosure is caused by an unintentional fault of including this data, and exposed through normal use or through provocation by an attacker using the system. See [MITRE ATLAS - LLM Data Leakage](https://atlas.mitre.org/techniques/AML.T0057)
 
