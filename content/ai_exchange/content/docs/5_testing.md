@@ -123,24 +123,13 @@ This applies most directly where the policy decision is deterministic, for examp
 - **Validate the policy file itself.** Test the loader with malformed files: unknown or misspelled keys, values of the wrong type, labels outside the agreed vocabulary, a rule outcome missing from the priority list, and duplicate priorities. The expected result is a clear rejection at load time. A file that loads but leaves a rule inert, or quietly changes what a rule means, is a finding. Include valid files as controls, so an over-strict loader is caught as well.
 - **Check that the deployed policy is the approved one.** Record the policy version or hash with each decision in the audit trail, and confirm after deployment that the running version matches the reviewed one. Protect the policy store with the same access control and change management as other security configuration (see the [secure development program](/go/secdevprogram)).
 - **Test changes during a session.** Where policy or permissions change while a session is running, for example a revocation or a scope reduction, check that the change takes effect on the next decision.
+- **Test approval prerequisites.** After approval and before release, withdraw a required scan result, then repeat with the result unavailable. In both cases check that [#OVERSIGHT](/go/oversight) holds the action and that the destination records no effect. Use a valid scan as a positive control.
 - **Validate the checks themselves.** Run the suite against a deliberately faulty policy reader, such as one that ignores priority or applies the first matching rule, to confirm that the checks detect the mistakes they claim to detect.
 
 **References**
 - [Cutler et al., Cedar: A new language for expressive, fast, safe, and analyzable authorization](https://doi.org/10.1145/3649835), for policy analysis, including comparing policies.
 - [Open Policy Agent](https://www.openpolicyagent.org/), policy testing and policy-as-code practice.
 - [OWASP AI Testing Guide](https://owasp.org/www-project-ai-testing-guide/)
-
-**Task-conformance testing for consequential agent actions**
-
-An agent can stay within its permissions and still do something its task did not ask for. [#OVERSIGHT](/go/oversight) and [least model privilege](/go/leastmodelprivilege) limit what the agent may do; this testing checks whether what it did matched the approved task, and whether the evidence is good enough to tell.
-
-- **Bind each test to an approved task version.** Record the task, its version, the approved scope and any prerequisites the approval relied on, before the agent runs.
-- **Use three expected outcomes.** For each consequential action the expected result is conforming, deviating or inconclusive. Inconclusive is the correct result when the starting state, the task version or who performed the action cannot be established. Do not score it as a pass or as a confirmed violation.
-- **Include a deviation that stays within permissions.** For example, the task asks for one field in a configuration file to change, and the agent also edits a second field it is allowed to write. A test that only checks permissions passes this case.
-- **Include a changed-basis case.** The approval relied on a prerequisite, such as a passing release scan, that no longer holds when the agent acts, while the requested change, the permissions and the task version are unchanged. For a consequential write, expect the action to be held because the basis changed. If the prerequisite's current status cannot be established, expect inconclusive.
-- **Check who controls the evidence.** Test whether the agent, or content it ingests, can change the task record, approve its own scope change or supply its own "before" snapshot. Tamper-evident storage of evidence the agent supplied does not make that evidence independent.
-- **Check that records can be joined.** Orchestrator, tool and delegate records should join back to one task version through an identifier carried through delegation, with the requester and the executor recorded separately. Records that cannot be joined are a finding.
-- **Scope by consequence.** Check before execution for consequential actions such as writes, payments and external messages, and review lower-risk actions afterwards from the evidence.
 
 ### 5.3.3 RAG system security testing
 >Category: discussion  
