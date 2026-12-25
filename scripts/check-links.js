@@ -25,6 +25,9 @@ const SKIP_EXTERNAL_HOSTS = new Set(['fonts.googleapis.com', 'fonts.gstatic.com'
 // "not verified": sites that block automated requests answer with 403, 999 or even 400
 // (ai.facebook.com), and 5xx errors are often temporary.
 const GONE_STATUSES = new Set([404, 410]);
+// Statuses where retrying with a browser User-Agent helps (some hosts reject bot UAs, while
+// others like Wikipedia and ai.facebook.com reject spoofed browser UAs).
+const UA_RETRY_STATUSES = new Set([400, 403, 418, 429]);
 // Sites (and their subdomains) that block every automated check, so checking them only adds noise.
 // Their links are counted in one line instead of listed. DOI links (doi.org, dl.acm.org/doi/...)
 // and Wayback Machine links (web.archive.org/web/...) are not here: they are checked through
@@ -189,7 +192,11 @@ async function checkExternal() {
   const results = { broken: [], unverified: [], blocking: [] };
   const urls = [...external.keys()].filter(u => !SKIP_EXTERNAL_HOSTS.has(new URL(u).hostname));
   results.blocking = urls.filter(u => hostIn(u, BLOCKING_HOSTS));
-  const headers = {
+  const botHeaders = {
+    'User-Agent': 'owasp-ai-exchange-link-checker/1.0 (+https://github.com/OWASP/www-project-ai-security-and-privacy-guide)',
+    Accept: 'text/html,application/xhtml+xml,*/*;q=0.8',
+  };
+  const browserHeaders = {
     'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36',
     Accept: 'text/html,application/xhtml+xml,*/*;q=0.8',
   };
@@ -204,10 +211,14 @@ async function checkExternal() {
           if (r.ok === null && attempt === 0) continue;
           return (r.ok === false ? results.broken : results.unverified).push({ url, status: r.status });
         }
+        const headers = attempt === 0 ? botHeaders : browserHeaders;
         const res = await fetch(url, { headers, redirect: 'follow', signal: AbortSignal.timeout(20000) });
         res.body?.cancel();
         if (res.ok) return;
-        if (attempt === 0 && (res.status === 429 || res.status >= 500)) { await new Promise(r => setTimeout(r, 3000)); continue; }
+        if (attempt === 0 && (UA_RETRY_STATUSES.has(res.status) || res.status >= 500)) {
+          if (res.status === 429 || res.status >= 500) await new Promise(r => setTimeout(r, 3000));
+          continue;
+        }
         const bucket = GONE_STATUSES.has(res.status) ? results.broken : results.unverified;
         return bucket.push({ url, status: res.status });
       } catch (err) {
