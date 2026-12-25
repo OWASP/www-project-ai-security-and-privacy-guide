@@ -79,6 +79,8 @@ Agentic testing extends the general approach above — same lifecycle steps, but
 
 - Threat-model the agentic system before testing: enumerate agents, orchestrators, tools, data sources, trust boundaries, and every external input surface (user input, retrieved documents, tool outputs, inter-agent messages).
 - Confirm designed controls work under **normal** conditions before adversarial load — untested baselines cannot be distinguished from controls that fail under attack.
+- Test whether **human reviewers** approve the right actions. Give them a mix of requests that fit the user's task and requests that go beyond it, without saying which is which. Report both error rates: requests beyond the task that were approved, and requests the task needs that were rejected.
+  - **Example**: A user asks an agent to send a report to the finance team. Reviewers should approve sending it to finance, and reject a request that also sends it to an outside address.
 - Test [prompt injection](/go/promptinjection) on each external surface; run **single-turn and multi-turn** sequences separately — single-turn resistance does not predict session-level degradation (_crescendo_ patterns).
 - Where the agent retrieves external data before acting (RAG), test that path using [RAG system security testing](/go/ragtesting) — retrieval is a second input channel with its own authorization surface, distinct from tool-call validation.
 - Test tool-call validation **independently of the LLM** by sending crafted invocations directly to the access-control or API gateway layer. Controls that exist only in a system prompt are not enforced against injection.
