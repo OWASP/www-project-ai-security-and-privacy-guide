@@ -71,4 +71,5 @@ The report is grouped by the file to edit: the content page that contains the li
 - **NOT VERIFIED** doesn't fail the check: the site blocked the request (for example 403, or 400 from ai.facebook.com), had a server error, or timed out. The link may be fine, so check it in a browser.
 - DOI links (`doi.org/...`, `dl.acm.org/doi/...`) are checked through the doi.org API, because publishers block automated requests.
 - Wayback Machine links (`web.archive.org/web/...`) are checked through the archive.org availability API, because web.archive.org answers 429 to the checker's requests.
+- External checks first send a descriptive project `User-Agent` (accepted by sites such as Wikipedia and `ai.facebook.com` that reject spoofed browser headers), and retry once with a browser `User-Agent` on `400`, `403`, `418`, or `429` responses.
 - Links to sites that block every automated check (`BLOCKING_HOSTS` in `check-links.js`, such as LinkedIn and iso.org) are not checked, only counted.
