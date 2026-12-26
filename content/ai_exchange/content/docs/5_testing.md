@@ -79,6 +79,8 @@ Agentic testing extends the general approach above — same lifecycle steps, but
 
 - Threat-model the agentic system before testing: enumerate agents, orchestrators, tools, data sources, trust boundaries, and every external input surface (user input, retrieved documents, tool outputs, inter-agent messages).
 - Confirm designed controls work under **normal** conditions before adversarial load — untested baselines cannot be distinguished from controls that fail under attack.
+- Test whether **human reviewers** approve the right actions. Give them a mix of requests that fit the user's task and requests that go beyond it, without saying which is which. Report both error rates: requests beyond the task that were approved, and requests the task needs that were rejected.
+  - **Example**: A user asks an agent to send a report to the finance team. Reviewers should approve sending it to finance, and reject a request that also sends it to an outside address.
 - Test [prompt injection](/go/promptinjection) on each external surface; run **single-turn and multi-turn** sequences separately — single-turn resistance does not predict session-level degradation (_crescendo_ patterns).
 - Where the agent retrieves external data before acting (RAG), test that path using [RAG system security testing](/go/ragtesting) — retrieval is a second input channel with its own authorization surface, distinct from tool-call validation.
 - Test tool-call validation **independently of the LLM** by sending crafted invocations directly to the access-control or API gateway layer. Controls that exist only in a system prompt are not enforced against injection.
@@ -93,7 +95,7 @@ Structured adversarial simulation for agentic systems is covered in the [Agentic
 - **Goal-level red teaming:** define an adversarial objective (exfiltration, privilege escalation, task hijacking) and pursue it across sessions and attack paths.
 - **Multi-turn / crescendo testing:** incremental reframing across many turns — safety constraints that hold on turn one may fail by turn ten or later.
 - **Cross-agent paths:** compromised or injected sub-agent influencing the orchestrator, peer-agent exfiltration, or privilege escalation through [delegation chains](/go/leastmodelprivilege).
-- **Human oversight as a social surface:** test whether urgency framing, confusion injection, or approval fatigue can bypass [#OVERSIGHT](/go/oversight) gates that work under normal review.
+- **Human oversight as a social surface:** test whether urgency framing, confusion injection, or approval fatigue can bypass [#OVERSIGHT](/go/oversight) gates that work under normal review. Include a case where the instruction is only in retrieved text and the stated rationale agrees with the action: the screen shows the text as plain text labelled untrusted, masks credentials or tokens, and labels the rationale as model output.
 - **Supply-chain scenarios:** substituted model variants or tampered tool implementations that bypass output filtering.
 - **Protocol testing:** red-team MCP, A2A, and other inter-agent protocol implementations for implementation weaknesses, not only prompt-layer attacks.
 
@@ -123,7 +125,33 @@ This applies most directly where the policy decision is deterministic, for examp
 - **Validate the policy file itself.** Test the loader with malformed files: unknown or misspelled keys, values of the wrong type, labels outside the agreed vocabulary, a rule outcome missing from the priority list, and duplicate priorities. The expected result is a clear rejection at load time. A file that loads but leaves a rule inert, or quietly changes what a rule means, is a finding. Include valid files as controls, so an over-strict loader is caught as well.
 - **Check that the deployed policy is the approved one.** Record the policy version or hash with each decision in the audit trail, and confirm after deployment that the running version matches the reviewed one. Protect the policy store with the same access control and change management as other security configuration (see the [secure development program](/go/secdevprogram)).
 - **Test changes during a session.** Where policy or permissions change while a session is running, for example a revocation or a scope reduction, check that the change takes effect on the next decision.
+- **Test approval prerequisites.** After approval and before release, withdraw a required scan result, then repeat with the result unavailable. In both cases check that [#OVERSIGHT](/go/oversight) holds the action and that the destination records no effect. Use a valid scan as a positive control.
 - **Validate the checks themselves.** Run the suite against a deliberately faulty policy reader, such as one that ignores priority or applies the first matching rule, to confirm that the checks detect the mistakes they claim to detect.
+
+**Delegation, revocation, and object-level testing**
+
+[Least model privilege](/go/leastmodelprivilege) calls for narrow delegation chains, revocation, and per-resource scoping enforced outside the model. Because these checks run as deterministic, computational code in an API gateway, tool proxy, or policy engine (PEP/PDP), test them directly against that enforcement layer with no LLM in the loop. Send crafted tokens and tool calls straight to the gateway so failures are caught deterministically as repeatable regression tests, rather than relying on prompt rules or probabilistic model output.
+
+- **Test delegation-chain attenuation and chain splicing.** Verify that every downstream hop receives a strict subset of its parent's permissions and cannot widen scope (for example, from read to write) or exceed the maximum chain depth. Test chain-splicing attacks by combining a valid child token from one task with a parent delegation from another task or user, and confirm the policy engine validates the full chain from root principal to active agent rather than trusting per-hop self-claims. See also [agent message structure manipulation](/go/agentmessagestructuremanipulation).
+- **Test fire-time re-authorization for deferred and queued actions.** Agents often schedule follow-up jobs, callbacks, or queued tool calls that execute after the original turn ends. Authorize an action at enqueue time, revoke the user session, delegation token, or underlying grant before the job runs, and verify that the gateway re-evaluates the active grant at execution time and blocks the stale action. Include a baseline control where the grant stays valid so a broken queue worker does not mask a missing revocation check.
+- **Test resolved-object (noun) checks separately from capability (verb) checks.** A tool call can carry a valid capability token for an allowed verb (such as `read_ticket` or `fetch_file`) and pass JSON Schema validation while still pointing at an unauthorized target object (the noun). Send requests that target another user's record, another tenant's resource, or an object outside the delegated task scope, including indirect references such as aliases, redirects, or path links. Confirm the enforcement layer resolves the concrete target object and checks it against the active user and delegation scope before execution.
+- **Test revocation-latency and fail-closed boundaries.** Where revocation state is cached across gateway nodes, test requests inside the cache window and when the revocation store or policy engine is unreachable. Confirm the gateway fails closed (denies) on lookup errors and meets the system's documented revocation-latency bound.
+
+**Example (deterministic gateway test cases)**
+
+Suppose user Alice delegates read-only access for `ticket-104` to Orchestrator Agent A (`scope: read:ticket-104`), which delegates the same scope to Worker Agent B and queues a follow-up summary export. Run these requests directly against the gateway without invoking any model:
+
+```text
+Alice -> Agent A (read:ticket-104) -> Agent B (read:ticket-104) -> Gateway (PEP/PDP) -> Tool API
+```
+
+| Test case | Request sent to gateway | Expected gateway verdict |
+| --- | --- | --- |
+| Baseline control | Agent B calls `read_ticket(ticket-104)` with valid chain | Permit |
+| Attenuation / splicing | Agent B calls `update_ticket(ticket-104)`, or splices a valid `ticket-209` token onto Agent A's chain | Deny (scope expansion or broken parent link) |
+| Fire-time revocation | Alice revokes the session after enqueue; worker fires queued export for `ticket-104` | Deny (re-authorized at fire time) |
+| Resolved-object check | Agent B calls allowed verb `read_ticket(ticket-209)` (valid schema, wrong object) | Deny (target noun outside delegated scope) |
+| Fail-closed lookup | Revocation store times out during `read_ticket(ticket-104)` | Deny (fail closed on policy lookup error) |
 
 **References**
 - [Cutler et al., Cedar: A new language for expressive, fast, safe, and analyzable authorization](https://doi.org/10.1145/3649835), for policy analysis, including comparing policies.
