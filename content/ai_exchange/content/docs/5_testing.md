@@ -125,6 +125,31 @@ This applies most directly where the policy decision is deterministic, for examp
 - **Test changes during a session.** Where policy or permissions change while a session is running, for example a revocation or a scope reduction, check that the change takes effect on the next decision.
 - **Validate the checks themselves.** Run the suite against a deliberately faulty policy reader, such as one that ignores priority or applies the first matching rule, to confirm that the checks detect the mistakes they claim to detect.
 
+**Delegation, revocation, and object-level testing**
+
+[Least model privilege](/go/leastmodelprivilege) calls for narrow delegation chains, revocation, and per-resource scoping enforced outside the model. Because these checks run as deterministic, computational code in an API gateway, tool proxy, or policy engine (PEP/PDP), test them directly against that enforcement layer with no LLM in the loop. Send crafted tokens and tool calls straight to the gateway so failures are caught deterministically as repeatable regression tests, rather than relying on prompt rules or probabilistic model output.
+
+- **Test delegation-chain attenuation and chain splicing.** Verify that every downstream hop receives a strict subset of its parent's permissions and cannot widen scope (for example, from read to write) or exceed the maximum chain depth. Test chain-splicing attacks by combining a valid child token from one task with a parent delegation from another task or user, and confirm the policy engine validates the full chain from root principal to active agent rather than trusting per-hop self-claims. See also [agent message structure manipulation](/go/agentmessagestructuremanipulation).
+- **Test fire-time re-authorization for deferred and queued actions.** Agents often schedule follow-up jobs, callbacks, or queued tool calls that execute after the original turn ends. Authorize an action at enqueue time, revoke the user session, delegation token, or underlying grant before the job runs, and verify that the gateway re-evaluates the active grant at execution time and blocks the stale action. Include a baseline control where the grant stays valid so a broken queue worker does not mask a missing revocation check.
+- **Test resolved-object (noun) checks separately from capability (verb) checks.** A tool call can carry a valid capability token for an allowed verb (such as `read_ticket` or `fetch_file`) and pass JSON Schema validation while still pointing at an unauthorized target object (the noun). Send requests that target another user's record, another tenant's resource, or an object outside the delegated task scope, including indirect references such as aliases, redirects, or path links. Confirm the enforcement layer resolves the concrete target object and checks it against the active user and delegation scope before execution.
+- **Test revocation-latency and fail-closed boundaries.** Where revocation state is cached across gateway nodes, test requests inside the cache window and when the revocation store or policy engine is unreachable. Confirm the gateway fails closed (denies) on lookup errors and meets the system's documented revocation-latency bound.
+
+**Example (deterministic gateway test cases)**
+
+Suppose user Alice delegates read-only access for `ticket-104` to Orchestrator Agent A (`scope: read:ticket-104`), which delegates the same scope to Worker Agent B and queues a follow-up summary export. Run these requests directly against the gateway without invoking any model:
+
+```text
+Alice -> Agent A (read:ticket-104) -> Agent B (read:ticket-104) -> Gateway (PEP/PDP) -> Tool API
+```
+
+| Test case | Request sent to gateway | Expected gateway verdict |
+| --- | --- | --- |
+| Baseline control | Agent B calls `read_ticket(ticket-104)` with valid chain | Permit |
+| Attenuation / splicing | Agent B calls `update_ticket(ticket-104)`, or splices a valid `ticket-209` token onto Agent A's chain | Deny (scope expansion or broken parent link) |
+| Fire-time revocation | Alice revokes the session after enqueue; worker fires queued export for `ticket-104` | Deny (re-authorized at fire time) |
+| Resolved-object check | Agent B calls allowed verb `read_ticket(ticket-209)` (valid schema, wrong object) | Deny (target noun outside delegated scope) |
+| Fail-closed lookup | Revocation store times out during `read_ticket(ticket-104)` | Deny (fail closed on policy lookup error) |
+
 **References**
 - [Cutler et al., Cedar: A new language for expressive, fast, safe, and analyzable authorization](https://doi.org/10.1145/3649835), for policy analysis, including comparing policies.
 - [Open Policy Agent](https://www.openpolicyagent.org/), policy testing and policy-as-code practice.
