@@ -33,7 +33,13 @@ AI Privacy can be divided into two parts:
 2. Threats and controls that are not about security, but about further rights of the individual, as covered by privacy regulations such as the GDPR, including use limitation, consent, fairness, transparency, data accuracy, right of correction/objection/erasure/request. 
 
 ### Legislation
-Privacy principles and requirements come from different legislations (e.g., GDPR, LGPD, PIPEDA, etc.) and privacy standards (e.g., ISO 31700, ISO 29100, ISO 27701, FIPS, NIST Privacy Framework, etc.). This guideline does not guarantee compliance with privacy legislation and it is also not a guide on privacy engineering of systems in general. For that purpose, please consider work from [ENISA](https://www.enisa.europa.eu/publications/data-protection-engineering), [NIST](https://nvlpubs.nist.gov/nistpubs/ir/2017/NIST.IR.8062.pdf), [mplspunk](https://github.com/mplspunk/awesome-privacy-engineering), [OWASP](https://owasp.org/www-project-top-10-privacy-risks/) and [OpenCRE](https://www.opencre.org/cre/362-550). The general principle for engineers is to regard personal data as 'radioactive gold'. It's valuable, but it's also something to minimize, carefully store, carefully handle, limit its usage, limit sharing, keep track of where it is, etc.
+Privacy principles and requirements come from different legislations (e.g., GDPR, LGPD, PIPEDA, etc.)
+and privacy standards (e.g., ISO/IEC 27091 for AI privacy protection, ISO 31700, ISO 29100, ISO 27701,
+FIPS, NIST Privacy Framework, etc.). ISO/IEC 27091 extends privacy management to AI-specific lifecycle
+risks including training data governance, model memorization, inference-time personal data exposure, and
+exercising individual rights across AI pipelines.
+
+This guideline does not guarantee compliance with privacy legislation and it is also not a guide on privacy engineering of systems in general. For that purpose, please consider work from [ENISA](https://www.enisa.europa.eu/publications/data-protection-engineering), [NIST](https://nvlpubs.nist.gov/nistpubs/ir/2017/NIST.IR.8062.pdf), [mplspunk](https://github.com/mplspunk/awesome-privacy-engineering), [OWASP](https://owasp.org/www-project-top-10-privacy-risks/) and [OpenCRE](https://www.opencre.org/cre/362-550). The general principle for engineers is to regard personal data as 'radioactive gold'. It's valuable, but it's also something to minimize, carefully store, carefully handle, limit its usage, limit sharing, keep track of where it is, etc.
 
 ### Assessments
 Organizations often conduct Privacy Impact Assessments (PIAs) on systems to identify and manage privacy risks (also referred to as Data Protection Impact Assessments). This is a good idea for AI systems as well. It evaluates data flows, use cases, and AI behaviors against applicable privacy laws and ethical standards. This proactive assessment guides the implementation of privacy controls and helps embed privacy by design principles, ensuring privacy risks are minimized from the outset. Do note that PIAs are not per se specialized in AI systems and may overlook typical AI risks regarding:
@@ -119,7 +125,23 @@ Transparency is not only needed for the end-user. Your models and datasets shoul
 Also known as "individual participation" under privacy standards, this principle allows individuals to submit requests to your organization related to their personal data. Most referred rights are: 
 
 1. right to access/portability: provide a copy of user data, preferably in a machine-readable format. If data is properly anonymized, it may be exempted from this right. 
-2. right to erasure: erase user data unless an exception applies. It is also a good practice to re-train your model without the deleted user's data.
+2. right to erasure: erase user data unless a legal exception applies. In modern generative, RAG, and
+   shared-inference systems, personal data persists outside primary databases, and retraining a base
+   model from scratch for each request is rarely practical. Erasure workflows therefore need to address
+   three AI data residency tiers alongside primary records and logs:
+   - **Transient and tiered inference caches:** evict prompt and context artefacts from GPU,
+     host-memory, and storage KV caches, shared prefix caches, semantic response caches, and router
+     session state, where personal data persists without a database write.
+   - **Non-parametric retrieval and agent memory:** delete source chunks, invertible vector embeddings
+     (see [direct augmentation data leak](/go/augmentationdataleak)), retrieval caches, and persistent
+     agent memory entries across sessions.
+   - **Parametric weights and adapters:** remove deleted records from upstream training sets so future
+     training runs exclude them. Where immediate full base-model retraining is impractical, combine
+     tenant or cohort adapter (LoRA) isolation and revocation, partitioned or approximate machine
+     unlearning ([Bourtoule et al., IEEE S&P 2021](https://doi.org/10.1109/SP40001.2021.00019);
+     [arXiv](https://arxiv.org/abs/1912.03817)), and output guardrails
+     ([#SENSITIVE OUTPUT HANDLING](/go/sensitiveoutputhandling)), followed by post-erasure residual
+     testing ([AI security testing](/go/testing)).
 3. right to correction: allow users to correct factually incorrect data. Also, see accuracy below
 4. right to object: allow users to object to the usage of their data for a specific use (e.g., model training)
 
@@ -138,13 +160,32 @@ Consent may be used or required in specific circumstances. In such cases, consen
   5. consent records should be protected from tampering
   6. consent method and text should adhere to specific requirements of the jurisdiction in which consent is required (e.g., GDPR requires consent to be freely given, specific, informed, unambiguous, written in clear and plain language and withdrawable, and explicit in specific cases such as special category data, automated decision-making and some transfers outside the EU)
   7. Consent withdrawal should be as easy as giving consent
-  8. If consent is withdrawn, then all associated data with the consent should be deleted and the model should be re-trained.
+  8. If consent is withdrawn, stop processing the associated personal data and propagate revocation
+     across all three AI data residency tiers (inference caches, retrieval and agent memory, and
+     parametric weights or adapters), applying the multi-tier erasure and verification controls in
+     item 2 of [Privacy Rights](#5-privacy-rights) rather than assuming database deletion and
+     full-model retraining are the only steps.
   
 Please note that consent will not be possible in specific circumstances (e.g., you cannot collect consent from a fraudster, and an employer cannot collect consent from an employee as there is a power imbalance). If you must collect consent, then ensure that it is properly obtained, recorded and proper actions are taken if it is withdrawn. 
 
 
 ## 8. Model attacks
-See the security section for security threats to data confidentiality, as they of course represent a privacy risk if that data is personal data. Notable: membership inference, model inversion, and training data leaking from the engineering process. In addition, models can disclose sensitive data that was unintentionally stored during training.
+See the security sections for threats to data confidentiality, as they represent a direct privacy
+risk whenever personal data is involved. Beyond training data leaking from the engineering
+environment, AI deployments expose personal data across three technical attack surfaces that require
+dedicated verification ([AI security testing](/go/testing)):
+- **Parametric memorization and inference attacks:** models can memorize individual records even
+  without classical overfitting, exposing personal data through verbatim output recitation or
+  [model inversion and membership inference](/go/modelinversionandmembership), particularly on
+  fine-tuning datasets and domain adapters (mitigated at output by
+  [#SENSITIVE OUTPUT HANDLING](/go/sensitiveoutputhandling)).
+- **Vector embedding and retrieval reconstruction:** dense embeddings stored in RAG indexes or sent
+  to external embedding services can be inverted to recover underlying personal text without direct
+  access to source documents (see [direct augmentation data leak](/go/augmentationdataleak)).
+- **Cross-tenant inference-cache side channels:** shared GPU, host-memory, or storage prefix and KV
+  caches, together with shared semantic response caches, can leak whether another tenant submitted
+  specific sensitive prompts through cache-hit Time-To-First-Token (TTFT) timing differences or
+  cross-session cache bleed unless caches are partitioned per tenant or security principal.
 
 
 ## Scope boundaries of AI privacy
