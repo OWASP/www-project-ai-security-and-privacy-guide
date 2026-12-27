@@ -789,6 +789,11 @@
         "type": 302
       },
       {
+        "source": "/go/testingdatadisclosure",
+        "destination": "/docs/5_testing/#536-testing-sensitive-data-disclosure-and-inference-isolation",
+        "type": 302
+      },
+      {
         "source": "/go/testingtoolspredictiveai",
         "destination": "/docs/5_testing/#56-open-source-tools-for-predictive-ai-red-teaming",
         "type": 302

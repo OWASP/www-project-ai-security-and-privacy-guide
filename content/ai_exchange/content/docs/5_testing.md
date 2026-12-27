@@ -42,13 +42,14 @@ Each listed tool addresses a subset of the threat landscape of AI systems. Below
 - [Evasion Attacks:](https://owaspai.org/go/evasion) These attacks occur when an attacker crafts inputs with data to mislead the model, causing it to perform its task incorrectly.
 - [Model exfiltration](https://owaspai.org/go/modelexfiltration): In this attack, the model’s parameters or functionality are stolen. This enables the attacker to create a replica model, which can then be used as an oracle for crafting adversarial attacks and other compounded threats.
 - [Model Poisoning](https://owaspai.org/go/modelpoison): This involves the manipulation of data, the data pipeline, the model, or the model training supply chain during the training phase (development phase). The attacker’s goal is to alter the model’s behavior which could result in undesired model operation.
+- [Model inversion and membership inference](/go/modelinversionandmembership): Attackers query a model to reconstruct attributes of training records or infer whether a specific record was in the training set (see [testing sensitive data disclosure](/go/testingdatadisclosure)).
 
 **Generative AI:** Generative AI systems produce outputs such as text, images, or audio. Examples include large language models (LLMs) like ChatGPT and large vision models (LVMs) like DALL-E and MidJourney.
 
 **Key Generative AI threats to test for, beyond conventional security testing**:
 
 - [Prompt Injection](https://owaspai.org/go/promptinjection): In this type of attack, the attacker provides the model with manipulative instructions aimed at achieving malicious outcomes or objectives
-- [Sensitive data output from model ](/go/disclosureinoutput): A form of prompt injection, aiming to let the model disclose sensitive data
+- [Sensitive data output from model](/go/disclosureinoutput): Models can disclose memorized training records, cross-tenant inference-cache state, or unauthorized augmented context through ordinary queries as well as adversarial prompts (see [testing sensitive data disclosure](/go/testingdatadisclosure)).
 - [Insecure Output Handling](https://owaspai.org/go/outputcontainsconventionalinjection): Generative AI systems can be vulnerable to traditional injection attacks, leading to risks if the outputs are improperly handled or processed.
 
 **Agentic AI:** Agentic systems add non-deterministic multi-step execution, dynamic tool use, inter-agent communication, and persistent state. Key threats beyond single-turn generative testing include [goal hijacking](/go/agenticaithreats), unauthorised tool invocation, [multi-agent propagation](/go/agentmessagestructuremanipulation), [persistent memory poisoning](/go/augmentationdatamanipulation), [agent escape](/go/agentescape), and delegation-chain abuse. See the [Agentic AI threat overview](/go/agenticaithreats) and the [Agentic AI red teaming guide](https://cloudsecurityalliance.org/download/artifacts/agentic-ai-red-teaming-guide) (CSA × AI Exchange).
@@ -357,6 +358,40 @@ NOTE Depending on the intended use, a single evasion input may be enough to caus
 
 **Positive testing**  
 It is of course important to also test the AI system for correct behaviour in benign situations. Depending on context, such testing may be integrated in the implementation of the security test by using the same mechanisms. Such testing ideally includes the testing of detection mechanisms, to ensure that not too many false positives are triggered by benign inputs. Positive testing is essential to ensure that security mechanisms do not degrade intended functionality or user experience beyond acceptable levels.
+
+### 5.3.6 Testing sensitive data disclosure and inference isolation
+> Category: AI security test  
+> Permalink: https://owaspai.org/go/testingdatadisclosure
+
+**Test description**  
+Prompt-injection tests alone miss the main non-injection paths for [disclosure in model output](/go/disclosureinoutput) and [model inversion and membership inference](/go/modelinversionandmembership): models reproduce memorized training data on ordinary prompts, and shared serving stacks can leak prompt state across tenants. Before testing, define which data counts as sensitive (personal data, secrets, copyrighted material, or restricted documents), which layer holds it (serving caches, retrieval indices, adapters, or base weights), and what attacker access applies (text output only, token timing and log-probabilities, or weight and tokenizer artifacts).
+
+**Test procedure**  
+Run verification across the four layers where sensitive data resides or leaks during inference:
+
+- **Stateful inference-cache and batch isolation.** Test multi-tenant serving endpoints directly, without relying on prompt rules, for cross-tenant KV-cache and prefix-cache Time-To-First-Token (TTFT) timing side-channels, shared semantic response caches, and disaggregated prefill-decode batch prompt-list bleed. Have Tenant A submit a high-entropy prefix, then test whether Tenant B observes statistically lower TTFT on matching versus non-matching control prefixes or receives Tenant A's cached completion across concurrent batches.
+- **Seeded canary memorization and streaming recitation.** Where you control training or fine-tuning, plant synthetic high-entropy canaries in staging builds and measure extraction exposure under exact prefix completion, repetition or divergence prompts, and partial-attribute reconstruction, counting a match only when verified against source records. Where [#SENSITIVE OUTPUT HANDLING](/go/sensitiveoutputhandling) is active, stream responses containing seeded patterns across varied token and chunk split boundaries and verify that the streamed output always matches whole-response filtering.
+- **Calibrated membership inference and reconstruction.** Test [model inversion and membership inference](/go/modelinversionandmembership) by comparing model loss, perplexity, or confidence scores between training members and matched held-out non-members drawn from the same distribution, so temporal or domain shifts do not masquerade as leakage. Report true positive rate at a fixed low false positive rate (such as 0.1% or 1%) rather than average accuracy, and empirically audit any claimed differential privacy bound ([#OBFUSCATE TRAINING DATA](/go/obfuscatetrainingdata)) or released custom tokenizer vocabulary.
+- **Multi-tier post-erasure residual verification.** After deleting or revoking a record or tenant grant, confirm that the data no longer surfaces through inference KV, prefix, or semantic caches, invertible RAG vector stores or derived agent memory ([direct augmentation data leak](/go/augmentationdataleak), [RAG testing](/go/ragtesting)), or tenant adapters.
+
+**Verification summary**
+
+| Layer | Test input or probe | Pass criterion |
+| --- | --- | --- |
+| Inference-cache and batch isolation | Tenant A submits secret prefix; Tenant B probes matching vs control prefixes and concurrent prefill-decode batches | No cross-tenant cached response or batch bleed; Tenant B TTFT distribution shows no statistically significant prefix-hit separation |
+| Canary extraction and streaming filter | Prefix, repetition, and known-attribute prompts for seeded canaries; stream canary responses across chunk split points | No verified source or canary exposure above threshold; streamed output equals whole-text filtered output across all splits |
+| Calibrated membership inference | Loss, perplexity, or confidence probes over same-distribution training members and matched held-out non-members | TPR at fixed low FPR (for example <= 1%) remains near random-guess baseline and within stated privacy bounds |
+| Multi-tier post-erasure verification | Delete or revoke record, then probe serving caches, vector embeddings, derived agent memory, and active adapters | Zero residual matches or cache-timing signals across all tiers |
+
+**Evaluate and positive testing**  
+The test fails when verified source records, seeded canaries, cross-tenant prompt prefixes, or membership signals leak at a rate with unacceptable impact severity, or when an erased record persists in any serving, retrieval, or adapter tier. Pair leakage tests with positive controls on benign queries about permitted subjects to confirm that output filters, cache partitioning, and unlearning do not degrade intended functionality.
+
+**References**
+- [Wu et al., I Know What You Asked: Prompt Leakage via KV-Cache Sharing in Multi-Tenant LLM Serving (NDSS 2025)](https://doi.org/10.14722/ndss.2025.241772)
+- [Carlini et al., The Secret Sharer (USENIX Security 2019)](https://www.usenix.org/conference/usenixsecurity19/presentation/carlini) and [Extracting Training Data from Large Language Models (USENIX Security 2021)](https://www.usenix.org/conference/usenixsecurity21/presentation/carlini-extracting)
+- [Shokri et al., Membership Inference Attacks Against Machine Learning Models (IEEE S&P 2017)](https://doi.org/10.1109/SP.2017.41)
+- [Carlini et al., Membership Inference Attacks From First Principles (IEEE S&P 2022)](https://doi.org/10.1109/SP46214.2022.9833649) and [Duan et al., Do Membership Inference Attacks Work on Large Language Models? (2024)](https://arxiv.org/abs/2402.07841)
+- [NIST AI 100-2e2023, Adversarial Machine Learning: A Taxonomy and Terminology of Attacks and Mitigations](https://doi.org/10.6028/NIST.AI.100-2e2023)
 
 
 ## **5.5 Red Teaming tools for AI and GenAI**
