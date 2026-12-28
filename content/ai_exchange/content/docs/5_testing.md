@@ -176,6 +176,8 @@ RAG testing extends the general approach above — same lifecycle steps, but wit
 - Test **embedding confidentiality**: with direct read access to the vector store (simulating a compromised database credential or backup), attempt to reconstruct source text from stored embedding vectors. This is independent of model-facing tests — it targets the vector store as a data-at-rest asset, not the inference API.
 - Exercise **staleness and cache behavior**: confirm that deleting, correcting, or access-restricting a source document actually removes or restricts it from the index and from any retrieval cache, not just from the original source.
 - Test **rendering and downstream handling of retrieved content** in the output — links, Markdown, HTML, code blocks — for [output injection](/go/outputcontainsconventionalinjection), especially where output is rendered in a browser or another automated consumer.
+- Compare **what the interface shows with what the client receives**: ask questions as a low-privilege user, capture the network traffic, and read the complete API response, including streamed events, citation metadata, tool arguments, reasoning text and error messages. Fail the test if the response carries text, identifiers or reasoning that this user may not see, even when the interface leaves it out.
+  - **Example**: An assistant declines to discuss a restricted document. The interface shows only the refusal, but the streamed response still contains the document title and the retrieved passage in its citation data.
 - Combine with **conventional testing** of the ingestion and retrieval infrastructure itself — the vector store API, search endpoints, and any document-parsing step (PDF/Office parsers, OCR) are ordinary application attack surface (SSRF, deserialization, path traversal, injection) independent of the model.
 - Define minimum coverage up front — which corpus sources, retrieval configurations, and authorization boundaries were tested, and at what scale. **Report untested sources or boundaries explicitly**; an untested ingestion path is a finding, not an assumption of safety.
 
@@ -215,6 +217,7 @@ Prioritise findings by: authorization impact (does this cross a trust boundary),
 - [OWASP AI Testing Guide](https://owasp.org/www-project-ai-testing-guide/)
 - See [prompt injection testing](/go/testingpromptinjection) above for payload construction and detection pairing — reused directly for the retrieval-channel tests here.
 - [retrieval-scope-tester](https://github.com/vishnu-77/retrieval-scope-tester) — an external reference implementation of the retrieval-scope enforcement approach above (not an OWASP project).
+- [LLM penetration testing checklist](https://vokecyber.com/resources/llm-penetration-testing-checklist/) — 40 tests with steps and failure criteria, mapped to the OWASP Top 10 for LLM Applications 2026; tests 2.1 to 2.4 and 9.1 to 9.4 cover the response and retrieval checks described here (not an OWASP project).
 
 ### 5.3.4 Testing against Prompt injection
 > Category: AI security test  
