@@ -29,9 +29,9 @@ const GONE_STATUSES = new Set([404, 410]);
 // others like Wikipedia and ai.facebook.com reject spoofed browser UAs).
 const UA_RETRY_STATUSES = new Set([400, 403, 418, 429]);
 // Sites (and their subdomains) that block every automated check, so checking them only adds noise.
-// Their links are counted in one line instead of listed. DOI links (doi.org, dl.acm.org/doi/...)
-// and Wayback Machine links (web.archive.org/web/...) are not here: they are checked through
-// the doi.org and archive.org APIs instead.
+// Their links are counted in one line instead of listed. DOI links (doi.org, dl.acm.org/doi/...,
+// link.springer.com), npm package links (npmjs.com/package/...), and Wayback Machine links
+// (web.archive.org/web/...) are not here: they are checked through their official APIs instead.
 const BLOCKING_HOSTS = ['linkedin.com', 'twitter.com', 'x.com', 'iso.org', 'slack.com'];
 // Where links are written: content pages, and layouts/data/config for links on every page
 const SOURCE_DIRS = ['content', 'layouts', 'data'].map(d => path.join(SITE_DIR, d));
@@ -146,12 +146,18 @@ const hostIn = (url, hosts) => {
   return hosts.some(h => host === h || host.endsWith('.' + h));
 };
 
-// doi.org/10.x/y and dl.acm.org/doi/(abs/|pdf/|full/)10.x/y -> 10.x/y
+// doi.org/10.x/y, dl.acm.org/doi/(abs/|pdf/|full/)10.x/y, and link.springer.com/.../10.x/y -> 10.x/y
 function doiOf(url) {
   const u = new URL(url);
   if (u.hostname === 'doi.org' || u.hostname === 'dx.doi.org') return decodeURIComponent(u.pathname.slice(1)) || null;
   const acm = u.hostname === 'dl.acm.org' && u.pathname.match(/^\/doi\/(?:abs\/|pdf\/|full\/|epdf\/)?(10\.[^?#]+)/);
-  return acm ? decodeURIComponent(acm[1]) : null;
+  if (acm) return decodeURIComponent(acm[1]);
+  if (u.hostname === 'link.springer.com') {
+    const springer = u.pathname.match(/^\/(?:article|chapter|book|referenceworkentry|protocol)\/(10\.[^?#]+?)\/?$/)
+      || u.pathname.match(/^\/content\/pdf\/(10\.[^?#]+?)(?:\.pdf)?\/?$/);
+    if (springer) return decodeURIComponent(springer[1]);
+  }
+  return null;
 }
 
 // Publishers block automated requests, but doi.org has an API that says whether a DOI exists
@@ -188,6 +194,27 @@ async function checkWayback({ timestamp, original }) {
   return { ok: null, status: `archive.org API ${error.code || 'error'}` };
 }
 
+// npmjs.com/package/<name> or /package/@<scope>/<name>(/v/<version>) -> { name, version }
+function npmOf(url) {
+  const u = new URL(url);
+  if (u.hostname !== 'www.npmjs.com' && u.hostname !== 'npmjs.com') return null;
+  const m = u.pathname.match(/^\/package\/((?:@[^/]+\/)?[^/]+?)(?:\/v\/([^/]+))?\/?$/);
+  return m ? { name: decodeURIComponent(m[1]), version: m[2] ? decodeURIComponent(m[2]) : null } : null;
+}
+
+// npmjs.com answers automated web requests with 403 Cloudflare challenges, but the npm registry API
+// reports whether a package (or package version) exists.
+async function checkNpm({ name, version }) {
+  const pkgPath = version ? `${encodeURIComponent(name)}/${encodeURIComponent(version)}` : encodeURIComponent(name);
+  const res = await fetch(`https://registry.npmjs.org/${pkgPath}`, {
+    headers: { Accept: 'application/vnd.npm.install-v1+json, application/json' },
+    signal: AbortSignal.timeout(20000),
+  });
+  res.body?.cancel();
+  if (res.status === 404) return { ok: false, status: 'npm package not found' };
+  return res.ok ? { ok: true } : { ok: null, status: res.status };
+}
+
 async function checkExternal() {
   const results = { broken: [], unverified: [], blocking: [] };
   const urls = [...external.keys()].filter(u => !SKIP_EXTERNAL_HOSTS.has(new URL(u).hostname));
@@ -203,10 +230,12 @@ async function checkExternal() {
   async function check(url) {
     const doi = doiOf(url);
     const wayback = waybackOf(url);
+    const npm = npmOf(url);
+    const apiCheck = doi ? () => checkDoi(doi) : wayback ? () => checkWayback(wayback) : npm ? () => checkNpm(npm) : null;
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        if (doi || wayback) {
-          const r = doi ? await checkDoi(doi) : await checkWayback(wayback);
+        if (apiCheck) {
+          const r = await apiCheck();
           if (r.ok) return;
           if (r.ok === null && attempt === 0) continue;
           return (r.ok === false ? results.broken : results.unverified).push({ url, status: r.status });
