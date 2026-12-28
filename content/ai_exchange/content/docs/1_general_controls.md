@@ -344,6 +344,7 @@ The Exchange documents **security controls and threats**. Deeper classification,
 | Human oversight at scale (12.13.1) | EU AI Act Art 14, MGF tiers | [#OVERSIGHT](/go/oversight) operational tiers | Compliance + operations |
 | Transparency & automated decisions (12.13.3) | Art 13, Art 50, GDPR Art 22 | [#AI TRANSPARENCY](/go/aitransparency), [#OVERSIGHT](/go/oversight) operational disclosure | Compliance + privacy ([Privacy section](/go/aiprivacy)) |
 | Data quality (12.1.7 overlay) | EU AI Act Art 10 | [#DATA QUALITY CONTROL](/go/dataqualitycontrol) | Compliance + data governance |
+| Accuracy, robustness and cybersecurity (—) | EU AI Act Art 15, in particular 15(4) resilience to errors and faults and 15(5) resilience against exploitation of vulnerabilities, including AI-specific attacks | The [threats](/go/threatsoverview) and [controls](/go/controlsoverview) of the Exchange as a whole; for agentic systems in particular [#LEAST MODEL PRIVILEGE](/go/leastmodelprivilege), [agent sandboxing](/go/agentsandboxing) and [#OVERSIGHT](/go/oversight). Harmonised standard in preparation: prEN 18229-8 | Security + compliance |
 
 **References**  
 <!-- OPENCRE_SECTION_CRE_START slug=checkcompliance -->
