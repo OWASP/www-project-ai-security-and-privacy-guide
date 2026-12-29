@@ -65,6 +65,8 @@ This threat involves manipulating the behavior of the model by altering the para
 **Description**  
 Run-time model integrity: apply traditional conventional security controls to protect the storage of model parameters (e.g., access control, checksums, encryption). A Trusted Execution Environment can help to protect model integrity.
 
+Some self-hosted model servers let anyone who can reach their API replace a model, without needing access to the model files on disk. Restrict that API (see [#MODEL ACCESS CONTROL](/go/modelaccesscontrol) and [ready-made models](/go/readymademodel)), deploy models from a reviewed, read-only location instead of pulling them at runtime, and compare the hash of each model the server loads with the approved version.
+
 #### #RUNTIME MODEL IO INTEGRITY
 > Category: runtime information security control against conventional security threats  
 > Permalink: https://owaspai.org/go/runtimemodeliointegrity
@@ -104,6 +106,8 @@ This threat applies if the model represents intellectual property (i.e., a trade
 
 **Description**  
 Run-time model confidentiality: see [SECDEVPROGRAM](/go/secdevprogram) to attain conventional security, with the focus on protecting the storage of model parameters (e.g., access control, encryption).  
+
+Ollama, for example, lets callers copy a model out by pushing it through the API to an external registry. Limit who can call that API (see [#MODEL ACCESS CONTROL](/go/modelaccesscontrol) and [ready-made models](/go/readymademodel)), and block outbound internet access from the server so it cannot push a model out or pull an unreviewed one.
 
 A Trusted Execution Environment can be highly effective in safeguarding the runtime environment, isolating model operations from potential threats, including side-channel hardware attacks like [DeepSniffer](https://sites.cs.ucsb.edu/~sherwood/pubs/ASPLOS-20-deepsniff.pdf). By ensuring that sensitive computations occur within this secure enclave, the TEE reduces the risk of attackers gaining useful information through side-channel methods.
 
@@ -186,6 +190,8 @@ See [Risk analysis](https://owaspai.org/docs/ai_security_overview/#how-to-select
 
 **Description**  
 Model input confidentiality: see [SECDEVPROGRAM](/go/secdevprogram) to attain conventional security, with the focus on protecting the transport and storage of model input (e.g., access control, encryption, minimize retention)
+
+Input can also leak between tenants of a shared model server through shared caches; see [disclosure of sensitive data in model output](/go/disclosureinoutput). On several GPU families, the [LeftoverLocals](https://nvd.nist.gov/vuln/detail/CVE-2023-4969) flaw let one program read data that another user's program had left in GPU local memory. For sensitive workloads, do not share a GPU across trust boundaries unless it is partitioned in hardware so that each tenant's memory is separate.
 
 ---
 
@@ -327,7 +333,7 @@ Contain blast radius: a hijacked agent must not have access to things that may l
 
 **Implementation**
 
-- **Execution environment isolation (4.9.1):** Run each agent in a dedicated container, microVM, or OS-enforced sandbox with separate namespaces (PID, network, mount, UID). Read-only root with ephemeral writable layers discarded on termination. Apply mandatory access control (seccomp, AppArmor, SELinux) and disable unneeded capabilities (raw sockets, privilege escalation). Isolate shared model inference so one agent's context does not leak to another where feasible.
+- **Execution environment isolation (4.9.1):** Run each agent in a dedicated container, microVM, or OS-enforced sandbox with separate namespaces (PID, network, mount, UID). Read-only root with ephemeral writable layers discarded on termination. Apply mandatory access control (seccomp, AppArmor, SELinux) and disable unneeded capabilities (raw sockets, privilege escalation). Isolate shared model inference so one agent's context does not leak to another where feasible (see [disclosure of sensitive data in model output](/go/disclosureinoutput)).
 - **Network segmentation (4.9.3):** Default-deny egress; permit only task-required endpoints. Route traffic through a monitored proxy or service mesh with allowlists and logging. Block direct agent-to-agent network paths — use an orchestration layer or message bus with auth and validation. Restrict DNS; segment agents processing untrusted content away from sensitive internal services.
 - **Allowed-service isolation:** Include reachable package services, caches, artifact stores and shared queues in the isolation assessment. Enforce server-side authorisation on mutable state so agents cannot exchange data across boundaries that policy requires to remain separate. Limit service operations to the task: a download-only workload should not gain publication or administration privileges. Restrict the service's own egress and internal reachability through controls its identity cannot change. Re-test after recovery; replacing a sandbox does not reset external service state or credentials. 
 - **Platform enforcement:** Restrict spawning processes, filesystem access outside workspace, self-configuration changes, and host interaction. Monitor for escape indicators (unexpected syscalls, forbidden paths, non-permitted connections). Store tool credentials (MCP servers, APIs) **outside** the sandbox in a controlled credential store.

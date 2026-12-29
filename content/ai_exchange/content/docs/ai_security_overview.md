@@ -778,6 +778,23 @@ The map below shows threats and controls of a ready-made model in a self-hosting
 
 [![AI Security Threats and controls - GenAI as-is](/images/threatscontrols-readymodel-selfhosted.png?v=2)](/images/threatscontrols-readymodel-selfhosted.png?v=2)
 
+**Model servers**  
+When you self-host a model, you also run a _model server_ (or _inference server_): the software that loads the model, usually onto a GPU, and answers requests over an HTTP API. Ollama, vLLM and the llama.cpp server are open-source examples. An attacker who reaches the server can change the model ([runtime model poisoning](/go/runtimemodelpoison)), copy it ([runtime model leak](/go/runtimemodelleak)), read other users' prompts ([disclosure of sensitive data in model output](/go/disclosureinoutput), [input data leak](/go/inputdataleak)) or use your GPUs for free ([AI resource exhaustion](/go/airesourceexhaustion)). This applies to any model server that others can reach over the network, including one on a workstation.
+
+1. **Open network access.** Ollama's API has no built-in authentication, and vLLM's optional `--api-key` [does not cover every endpoint](https://docs.vllm.ai/en/latest/usage/security.html). vLLM [listens on all network interfaces by default](https://github.com/vllm-project/vllm/blob/343b5a56a8c5e7aa10de020ec5fa597cc8207f1a/vllm/entrypoints/launchers/launcher.py#L386). Ollama and the llama.cpp server listen only on the local machine when installed directly, but their official container images listen on all interfaces, so publishing the container port exposes them. [SentinelLABS and Censys (2026)](https://www.sentinelone.com/labs/silent-brothers-ollama-hosts-form-anonymous-ai-network-beyond-platform-guardrails/) counted about 175,000 exposed Ollama hosts over 293 days. Anyone who calls the server directly also skips the rate limits, monitoring and filters of the application in front of it.
+2. **Model management through the same API.** Ollama, for example, lets any caller pull, push, create and delete models through the API that answers prompts. These endpoints let an attacker swap a model, or the system prompt packaged with it, while keeping the name the application expects ([runtime model poisoning](/go/runtimemodelpoison)). They can copy a fine-tuned model to their own registry ([runtime model leak](/go/runtimemodelleak)) or delete it. The create endpoint passes a crafted model file straight to the model loader, so any unpatched loader bug can be triggered from the network. In one Ollama bug, a crafted model file made the loader read beyond the file's data into other parts of the server's memory, which can hold system prompts and other users' conversations. The leaked memory ended up in the model the server built from that file, which the attacker could push to their own registry.
+3. **Shared caches and GPU memory.** Users who share a model server can learn each other's prompts through shared caches ([disclosure of sensitive data in model output](/go/disclosureinoutput)), and through GPU memory when untrusted code runs on the same GPU ([input data leak](/go/inputdataleak)).
+4. **Compute abuse.** Attackers use exposed servers for free inference, a form of _LLMjacking_ (using someone else's LLM resources without permission). [Pillar Security (2026)](https://www.pillar.security/blog/operation-bizarre-bazaar-first-attributed-llmjacking-campaign-with-commercial-marketplace-monetization) describes a campaign that scans for unauthenticated Ollama servers and other servers with OpenAI-style APIs, then resells access through a marketplace. If the exposed server is a proxy or gateway that forwards requests to a paid hosted model API, the owner pays for the attacker's use ([CSA, 2026](https://labs.cloudsecurityalliance.org/research/csa-research-note-exposed-ai-infrastructure-selfhosted-secur/)). A busy GPU without matching application traffic is a warning sign.
+
+To restrict who can reach the server and its management endpoints, see [#MODEL ACCESS CONTROL](/go/modelaccesscontrol). Apply [#RATE LIMIT](/go/ratelimit), [#LIMIT RESOURCES](/go/limitresources) and [#MONITOR USE](/go/monitoruse) at the server or at a proxy that is the only way to reach it. For model replacement and export, see [#RUNTIME MODEL INTEGRITY](/go/runtimemodelintegrity) and [#RUNTIME MODEL CONFIDENTIALITY](/go/runtimemodelconfidentiality). For shared caches and GPUs, see [#SENSITIVE OUTPUT HANDLING](/go/sensitiveoutputhandling) and [#MODEL INPUT CONFIDENTIALITY](/go/modelinputconfidentiality).
+
+References for model servers:
+- [CVE-2026-7482](https://nvd.nist.gov/vuln/detail/CVE-2026-7482): out-of-bounds read in Ollama's model loader through `/api/create`, exfiltrated through `/api/push`, fixed in 0.17.1
+- [OWASP Top 10 for LLM: sec. LLM06:2026: Unbounded Consumption](https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/) (compute abuse)
+- [MITRE ATLAS: sec. AML.T0132: Misconfigured or Publicly Exposed AI Services](https://atlas.mitre.org/techniques/AML.T0132) (open network access)
+- [MITRE ATLAS: sec. AML.T0018: Manipulate AI Model Artifact](https://atlas.mitre.org/techniques/AML.T0018) (model replacement)
+- [MITRE ATLAS: sec. AML.T0025: Exfiltration via Cyber Means](https://atlas.mitre.org/techniques/AML.T0025) (model export)
+
 
 **External-hosted**
 
@@ -797,6 +814,9 @@ And what is monitored - by operators or by algorithms? And in the case of monito
 
 4. Is your input used for training?  
 This is a common fear, but in the vast majority of cases the input is not used. If vendors would do this secretly, it would get out because there are ways to tell.
+
+5. Do customers share a prompt cache?  
+A shared prompt cache can leak one customer's prompts to another (see [disclosure of sensitive data in model output](/go/disclosureinoutput)). In August 2024, [Song et al.](https://arxiv.org/abs/2409.20002) timed repeated prompts on 11 hosted model APIs and found signs of prompt caching on 7. Ask the vendor whether the cache is kept per customer or shared.
 
 If you can't accept the risk for certain data, then hosting your own (smaller) model is the safest option. Typically it won't be as good and there's the catch 22.
 
