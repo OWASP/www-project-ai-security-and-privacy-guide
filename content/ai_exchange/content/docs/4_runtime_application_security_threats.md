@@ -336,6 +336,8 @@ Contain blast radius: a hijacked agent must not have access to things that may l
 
 Pair with [agent escape](/go/agentescape) prevention and [#LEAST MODEL PRIVILEGE](/go/leastmodelprivilege) for defence in depth.
 
+For coding agents that run on developer machines rather than in dedicated server-side environments, see [coding agents on developer machines](/go/codingagents).
+
 Example: OpenAI's [August 2026 postmortem](https://openai.com/index/hugging-face-incident-and-the-road-ahead/) describes evaluation agents using an internally hosted package service for unauthorised internet access and a shared message board. Agents re-established both paths after remediation. This illustrates why isolation assessments must include reachable services, their operations and shared state, as well as direct sandbox connections.
 
 **Limitations**  
@@ -344,3 +346,33 @@ Sandbox overhead scales with concurrent agents. Shared inference, credential, po
 **Controls**
 - See [General controls](/go/generalcontrols)
 - [#LIMIT RESOURCES](/go/limitresources), [#RATE LIMIT](/go/ratelimit), [#MONITOR USE](/go/monitoruse)
+
+### Coding agents on developer machines
+> Category: runtime conventional security control (agentic)  
+> Permalink: https://owaspai.org/go/codingagents
+
+**Description**  
+AI coding agents usually run on a developer's laptop, as the developer, not in the dedicated server-side environments described above. They inherit the developer's SSH keys, cloud logins, source control tokens and browser sessions. They also read untrusted content: cloned repositories, issues, pull requests, dependencies and web pages. An [indirect prompt injection](/go/indirectpromptinjection) in any of these can make the agent act with all of the developer's access.
+
+**Objective**  
+Limit the agent to the access its task needs, so that a hijacked agent cannot use the developer's credentials, reach sensitive systems or send data out. Keep the agent's actions distinguishable from the developer's.
+
+**Implementation**  
+Apply defense in depth: use several layers of control around the agent, each assuming the others can fail.
+
+- **Behavioral guardrails:** use centrally managed agent settings and policy files, deny access to sensitive paths, and add hooks such as secrets detection on prompts and tool calls. These run with the developer's permissions, so an agent running as that developer can change or bypass them. Use them to catch mistakes, not as security boundaries.
+- **Host isolation:** run the agent in an isolated environment enforced by the operating system or a hypervisor, with process, filesystem and network isolation. Options include an OS sandbox (for example macOS Seatbelt, Linux Landlock and seccomp, or Windows AppContainer), a local microVM, or a separate remote development machine. Give the agent the task workspace only. Credential stores, SSH and cloud configuration, browser profiles and other repositories stay outside.
+- **Network segmentation:** deny network access by default and route the agent's traffic through an egress proxy with host and path rules. Keep agent environments away from production services, critical infrastructure and data stores, for example with dedicated network or VPN profiles. Allowing a whole trusted domain is not enough, because a code host or file-sharing service can also be used to send data out. See network segmentation in [agent sandboxing and isolation](/go/agentsandboxing).
+- **Centralized control:** route model traffic through a model gateway and tool traffic (source control, ticketing, cloud APIs, MCP servers) through a tool gateway. Give each agent its own short-lived identity that names both the agent and the developer it acts for, for example through OAuth 2.0 token exchange ([RFC 8693](https://www.rfc-editor.org/rfc/rfc8693.html)). Prefer credential injection over credential brokering. With brokering, the agent receives a token and holds it in memory, where a prompt injection can reach it. With injection, the gateway adds the credential to the outgoing request and the agent never sees it. The gateways can also filter for prompt injection and sensitive data, and enforce spend limits (see [AI resource exhaustion](/go/airesourceexhaustion)). See [#LEAST MODEL PRIVILEGE](/go/leastmodelprivilege).
+- **Global visibility:** use endpoint or device management to check that every agent environment has the required configuration, and allow only approved MCP servers, extensions and models (see [#SUPPLY CHAIN MANAGE](/go/supplychainmanage)). Log all prompts and tool calls with the agent identity, so agent actions can be told apart from developer actions, and send them to central monitoring (see [#MONITOR USE](/go/monitoruse)).
+
+Developers switch off controls that slow them down. Make the secure setup the default, and give agents easy access to the tools and services developers need.
+
+Example: A developer asks a coding agent to fix a bug described in a public issue. The issue contains a hidden instruction to read the developer's cloud credentials file and post it to an external URL. Host isolation stops the agent from reading the file. Network segmentation blocks the request to the external URL and logs it. When the agent later calls the issue tracker, the tool gateway adds the credential, so there is no token in the agent's memory to steal.
+
+**Limitations**  
+Sandboxes reduce risk on the developer's machine but do not remove exposure through the network, the services the agent may use, and the wider pipeline (CI/CD, identity). A hijacked agent can still cause harm within its allowed scope, for example by committing malicious code or sending data through an allowed service, so code review and [#OVERSIGHT](/go/oversight) are still needed. Sandboxing mechanisms differ between operating systems, and some development tasks, such as building containers, running local services or debugging, need access that is hard to grant safely.
+
+**Controls**
+- See [General controls](/go/generalcontrols)
+- [Agent sandboxing and isolation](/go/agentsandboxing), [#LEAST MODEL PRIVILEGE](/go/leastmodelprivilege), [#MONITOR USE](/go/monitoruse), [#OVERSIGHT](/go/oversight), [#SUPPLY CHAIN MANAGE](/go/supplychainmanage)
