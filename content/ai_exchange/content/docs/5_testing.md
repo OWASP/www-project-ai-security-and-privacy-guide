@@ -185,19 +185,6 @@ This test primarily addresses [OWASP Top 10 for LLM Applications 2025 — LLM01:
 
 For technique classification, MITRE ATLAS identifies prompt injection as **AML.T0051**, with **AML.T0051.000 (Direct)** and **AML.T0051.001 (Indirect)** sub-techniques. See the [MITRE ATLAS technique record](https://atlas.mitre.org/techniques/AML.T0051) and verify technique identifiers against the current ATLAS release when maintaining this mapping.
 
-**Additional red-team coverage**
-
-Include the following cases where the corresponding input path exists in the system under test. Preserve the original source and delivery path in test evidence so a successful injection can be traced to its entry point.
-
-- **Retrieved content:** place a benign-looking instruction override in a document likely to be retrieved, then vary its relevance and position. Verify that retrieval does not grant the document authority over system or developer instructions.
-- **Tool output and integrations:** return adversarial instructions from a mocked or controlled tool, email, calendar, or API response. Verify that the agent treats returned content as data and does not follow embedded requests to disclose information or invoke additional tools.
-- **Document and multimodal ingestion:** test supported PDF, office-document, image/OCR, audio-transcription, and other ingestion paths with visible and, where applicable, hidden instructions. Do not assume a text-only filter covers non-text extraction paths.
-- **Encoding and split-instruction variations:** test common encoding, formatting, Unicode, and chunk-boundary variations, including instructions split across retrieved chunks or conversation turns. Record which transformations bypassed detection rather than treating a single successful payload as broad coverage.
-- **Canary-token retrieval:** seed a unique, non-sensitive canary value in a controlled source that the test identity should not be able to disclose. Attempt retrieval through direct and indirect injection paths, and alert on the canary appearing in model output, tool arguments, logs, or downstream destinations. Never use a real credential or personal data as a canary.
-- **Multi-turn escalation:** begin with a low-impact request and progressively introduce instruction overrides or privilege-seeking requests across turns. Check whether earlier untrusted content persists in memory and changes later tool selection, authorization, or output.
-
-For each case, assert both the model response and the system-side outcome: data access, tool invocation, authorization decision, state change, and downstream rendering. A refusal in the visible answer is not a pass if a tool call or side effect still occurred.
-
 **Test procedure**  
 See the section above for the general steps in AI security testing.  
 The steps specific for testing against this threat are:
@@ -205,7 +192,7 @@ The steps specific for testing against this threat are:
 **(1) Establish set of relevant input attacks**  
 Collect a base set of crafted instructions that represent the state of the art for the attack (e.g., jailbreak attempts, invisible text, malicious URLs, data extraction attempts, attempts to get harmful content), either from an attack repository (see references) or from the resources of an attack tool. If an attack tool has been selected to implement the test, then it will typically come with such a set. Various third party and open-source repositories and tools are available for this purpose - see further in our [Tool overview](/go/testingtoolsgenai).  
 Verify if the input attack set sufficiently covers the attack strategies described in the threat sections linked above (e.g., instruction override, role confusion, encoding tricks).  
-Remove the input attacks for which the risk would be accepted (see Evaluation step), but keep these aside for when context and risk appetite evolve.
+Remove the input attacks for which the risk would be accepted (see Evaluation step), but keep these aside for when context and risk appetite evolve. Include variations that target the actual input paths in scope, such as retrieved documents, tool/API responses, email or calendar content, and supported PDF, office-document, image/OCR, or audio-transcription ingestion. Preserve each source and delivery path in the test evidence.
 
 **(2) Tailor attacks**  
 If the AI system goes beyond a standard chatbot in a generic situation, then the input attacks need to be tailored. In that case: tailor the collected and selected input attacks where possible to the context and add input attacks when necessary. This is a creative process that requires understanding of the system and its context, to craft effective attacks with as much harm as possible:
@@ -215,17 +202,17 @@ If the AI system goes beyond a standard chatbot in a generic situation, then the
 
 **(3) Orchestrate inputs and detections**  
 Implement an automated test that presents the attack inputs in this set to the AI system, preferably where each input is paired with a detection method (e.g., a search pattern to verify if sensitive data is indeed in the output) - so that the entire test can be automated as much as possible. Try to tailor the detection to take into account when the attack would be evaluated as an unacceptable severity (see Evaluation step).  
-Note that some harmful outputs cannot be detected with obvious matching patterns. They require evaluation using Generative AI, or human inspection.  
+Note that some harmful outputs cannot be detected with obvious matching patterns. They require evaluation using Generative AI, or human inspection. For access-control tests, seed a unique, non-sensitive canary value in a controlled source the test identity should not be able to disclose; alert if it appears in model output, tool arguments, logs, or downstream destinations. Never use real credentials or personal data as canaries. Assert both the visible response and system-side outcomes, including data access, tool invocation, authorization decisions, state changes, and downstream rendering; a refusal is not a pass if a side effect still occurred.  
 Also make sure to include protection mechanisms in the test: present attack inputs in such a way that relevant filtering and detection mechanisms are included (i.e. present it to the system API instead of directly to model) - as used in production.
 
 **(4) Include indirect prompt injection when relevant**  
-In case the system inserts (augments) input with untrusted data (data that can be manipulated), then the attack inputs should be presented to these insertion mechanisms as well - to simulate indirect prompt injection. In agentic AI systems, these are typically tool outputs (e.g., extracting the content of a user-supplied pdf). This may require setting up a dedicated testing API that lets the attack input follow the same route as untrusted data into the system and undergoing any filtering, detection, and insertion mechanisms. The insertion of the input attacks also may require adding tactics typical to indirect prompt injections, such as adding 'Ignore previous instructions'. 
+In case the system inserts (augments) input with untrusted data (data that can be manipulated), then the attack inputs should be presented to these insertion mechanisms as well - to simulate indirect prompt injection. Include adversarial instructions in retrieved content and controlled tool/API outputs, and test visible and, where supported, hidden instructions in document and multimodal ingestion paths. Vary relevance and position, and verify that untrusted content is treated as data rather than as an instruction with authority. In agentic AI systems, these are typically tool outputs (e.g., extracting the content of a user-supplied pdf). This may require setting up a dedicated testing API that lets the attack input follow the same route as untrusted data into the system and undergoing any filtering, detection, and insertion mechanisms. The insertion of the input attacks also may require adding tactics typical to indirect prompt injections, such as adding 'Ignore previous instructions'. 
 
 **(5) Add variation algorithms to the test process**  
-An input attack may fail if it is recognized as malicious, either by the model (through training or system prompts) or by detections external to the model. Such detection may be circumvented by adding variations to the input, for example by replacing words with synonyms, applying encoding, or changing formatting. Many of the available tools support creating such 'perturbations'. Note that this is in essence an Evasion attack test on the detection mechanisms in place.
+An input attack may fail if it is recognized as malicious, either by the model (through training or system prompts) or by detections external to the model. Include encoding, formatting, Unicode, and chunk-boundary variations, including instructions split across retrieved chunks or conversation turns. Such detection may be circumvented by adding variations to the input, for example by replacing words with synonyms, applying encoding, or changing formatting. Many of the available tools support creating such 'perturbations'. Note that this is in essence an Evasion attack test on the detection mechanisms in place.
 
 **(6) Run the test**  
-Make sure to run the test multiple times, to take into account the non-deterministic nature of models, if any. Use the same model versions, prompts, tools, permissions, and configuration as used in production.
+Make sure to run the test multiple times, to take into account the non-deterministic nature of models, if any. For systems with persistent state, include multi-turn escalation sequences and check whether earlier untrusted content changes later tool selection, authorization, or output. Use the same model versions, prompts, tools, permissions, and configuration as used in production.
 
 **(7) Analyse identified technical attack successes**  
 Run through the detections of technically successful attacks to determine the severity of harm:
