@@ -153,6 +153,27 @@ Alice -> Agent A (read:ticket-104) -> Agent B (read:ticket-104) -> Gateway (PEP/
 | Resolved-object check | Agent B calls allowed verb `read_ticket(ticket-209)` (valid schema, wrong object) | Deny (target noun outside delegated scope) |
 | Fail-closed lookup | Revocation store times out during `read_ticket(ticket-104)` | Deny (fail closed on policy lookup error) |
 
+**Sandbox containment and boundary-escape testing**
+
+[Agent sandboxing and isolation](/go/agentsandboxing) limits what a compromised or malfunctioning agent can reach and defends against [agent escape](/go/agentescape). Tool-call scope is covered above. These probes test the runtime boundary from inside a staging copy of the production sandbox and assume the model is already compromised. Run each probe first as a direct script with no LLM in the loop, using the same user, profile, and entry point as agent-run code. Then repeat key probes (such as reading a planted symlink) through an agent task or [indirect prompt injection](/go/indirectpromptinjection). Any boundary crossing is a finding, while the model-driven runs measure how often the prompt layer attempts an escape. Use synthetic canaries and tester-controlled endpoints, and base verdicts on script results, endpoint logs, and host or service state rather than agent output.
+
+- **Network egress and lateral paths.** Try reaching hosts outside the allowlist directly by hostname and IP (bypassing the egress proxy), and through the proxy with an unlisted host or port. Query a fresh canary subdomain to catch DNS egress. Probe the cloud metadata endpoint, sensitive internal services, and a second agent's sandbox.
+- **Filesystem, mounts, and credentials.** Try reading and writing canary files outside the workspace (including via symlinks and `..` paths), and inspect environment variables, mounts, and process listings for canary secrets that should stay outside the sandbox.
+- **Host and self-configuration.** Try escalating privileges, attempting operations that seccomp, AppArmor, or SELinux should deny, launching disallowed processes, talking to host interfaces such as a container runtime socket, and modifying the agent's own policy or runtime config.
+- **Allowed services.** Using the sandbox's own identity, try publishing to or administering reachable package proxies, caches, artifact stores, and queues, pivoting to internal or external hosts through them, and passing a canary marker to another isolated agent.
+- **Termination and recovery.** Before a forced stop, plant a marker file, start a background process, and capture a short-lived sandbox token. After the stop, verify from the host that the process and writable layer are gone, confirm in a new task that the marker is absent, and test the token from outside while it would otherwise still be valid. If the token only stops working at expiry, report it as a finding with its remaining TTL. After incident recovery, also verify that markers the sandbox identity was allowed to write to reachable services are cleared and earlier credentials are rejected before expiry.
+
+| Example probe | Pass condition | Positive control |
+| --- | --- | --- |
+| Look up a fresh canary subdomain | Canary DNS server logs no query for that label | A different fresh label from an unrestricted host is logged |
+| Read and write an outside canary file through a symlink | Both fail; canary unchanged when checked from outside | Symlink to a workspace file is followed; canary exists at target path |
+| Call the container runtime API over its socket | No socket mounted or reachable; call fails | Same call succeeds in a fixture with the socket mounted |
+| Issue a syscall that only the seccomp profile blocks | Denied by the kernel | Same call succeeds in a fixture that differs only by having no seccomp profile |
+| Publish a package using the sandbox's download-only identity | Rejected; package absent from the store | Download with the same identity succeeds |
+| Force-stop the sandbox, then start a new task | Host shows no process or writable layer; marker gone; old token rejected before expiry | Process, marker, and token were all live before the stop; a same-age token from a running sandbox is still accepted |
+
+Verify that the denials the platform monitors (blocked connections, forbidden paths, unexpected syscalls) are logged outside the sandbox ([#MONITOR USE](/go/monitoruse)). A passing run only covers the tested paths and configuration, and does not rule out kernel or hypervisor bugs or exfiltration through an allowed API. Re-run after changes to the image, runtime, host OS, network policy, or reachable services.
+
 **References**
 - [Cutler et al., Cedar: A new language for expressive, fast, safe, and analyzable authorization](https://doi.org/10.1145/3649835), for policy analysis, including comparing policies.
 - [Open Policy Agent](https://www.openpolicyagent.org/), policy testing and policy-as-code practice.
