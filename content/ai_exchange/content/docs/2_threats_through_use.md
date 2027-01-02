@@ -119,6 +119,8 @@ For each monitored risk, criteria can be defined to identify suspicious patterns
   [Security best practices for logging](https://www.opencre.org/cre/842-876) need to be applied.  
   A good example of such a best practice is 'tamper-evident logging', to verify whether logs have been unmodified post-incident. A signed-receipt approach binds a hash of input, output, and processing context to a per-event signature, and pairs that signature with an independent time anchor (for example an RFC 3161 Time-Stamp Authority) so that "when" cannot be backdated by whoever holds the signing key.
 
+  Signing each record shows that the record was not changed, but not that other records were not deleted. To make deletion visible, keep the records in an append-only log (for example a hash chain or Merkle tree) and regularly give a signed checkpoint of that log to a party that the log operator does not control. An auditor can then check that a given record is in the log, and that nothing logged before a checkpoint was removed or rewritten later. This approach comes from Certificate Transparency ([RFC 9162](https://datatracker.ietf.org/doc/rfc9162/)) and is applied to signed statements in general in [RFC 9943](https://datatracker.ietf.org/doc/rfc9943/) (SCITT). It cannot reveal an action that was never logged, so also compare the log with independent records, such as those of the tools and APIs the agent called.
+
   Three aspects make tamper-evident logging more important, and harder, for AI than for conventional applications:
 
   - Non-deterministic output. The same input can produce different outputs, so a signature over the response alone proves little. The receipt needs to bind the input and the processing context (such as model version and parameters) together with the output, so the recorded behavior can be reproduced and reasoned about later.
@@ -126,6 +128,8 @@ For each monitored risk, criteria can be defined to identify suspicious patterns
   - Agent-to-principal binding. For agentic systems it matters who acted under whose authority, and which model and tools were available when the action was signed. General logging guidance rarely captures this, yet it is central to attributing and investigating agent behavior.
 
   One open profile that sets out receipt-format obligations under the EU AI Act, DORA, and US sector regulations is described in [draft-marques-asqav-compliance-receipts](https://datatracker.ietf.org/doc/draft-marques-asqav-compliance-receipts/).
+
+  An open format for signed agent messages, with post-quantum signatures, receipts in an append-only log, independent time anchors and optional outside witnesses, is described in [draft-cipherandrow-vernot](https://datatracker.ietf.org/doc/draft-cipherandrow-vernot/) (individual Internet-Draft, work in progress).
   
   **- Incident qualification and alerting:**  
   When suspicious behavior is detected, monitoring supports:
