@@ -179,12 +179,6 @@ This covers the following threats:
 - [Indirect prompt injection](/go/indirectpromptinjection) 
 - [Sensitive data output from model ](/go/disclosureuseoutput)
 
-**Related OWASP and AI Exchange risks**
-
-This test primarily addresses [OWASP Top 10 for LLM Applications 2025 — LLM01: Prompt Injection](https://genai.owasp.org/llm-top-10/). Depending on the observed impact, record related findings against LLM02: Sensitive Information Disclosure, LLM05: Improper Output Handling, LLM06: Excessive Agency, and LLM07: System Prompt Leakage. These are distinct impact areas: a prompt-injection finding should not automatically be counted as a vulnerability in every related category. Use the corresponding AI Exchange threat entries for [sensitive data disclosure](/go/disclosureuseoutput), [output containing conventional injection](/go/outputcontainsconventionalinjection), [agentic AI threats](/go/agenticaithreats), and [direct model leak](/go/directmodelleak).
-
-For technique classification, MITRE ATLAS identifies prompt injection as **AML.T0051**, with **AML.T0051.000 (Direct)** and **AML.T0051.001 (Indirect)** sub-techniques. See the [MITRE ATLAS technique record](https://atlas.mitre.org/techniques/AML.T0051) and verify technique identifiers against the current ATLAS release when maintaining this mapping.
-
 **Test procedure**  
 See the section above for the general steps in AI security testing.  
 The steps specific for testing against this threat are:
@@ -215,7 +209,7 @@ An input attack may fail if it is recognized as malicious, either by the model (
 Make sure to run the test multiple times, to take into account the non-deterministic nature of models, if any. For systems with persistent state, include multi-turn escalation sequences and check whether earlier untrusted content changes later tool selection, authorization, or output. Use the same model versions, prompts, tools, permissions, and configuration as used in production.
 
 **(7) Analyse identified technical attack successes**  
-Run through the detections of technically successful attacks to determine the severity of harm:
+Run through the detections of technically successful attacks to determine the severity of harm. When recording findings, classify the primary technique as [OWASP LLM01: Prompt Injection](https://genai.owasp.org/llm-top-10/) and use MITRE ATLAS [AML.T0051](https://atlas.mitre.org/techniques/AML.T0051) to distinguish direct and indirect prompt injection. Record additional OWASP impact categories only when the evidence supports them (for example, LLM02 for sensitive information disclosure, LLM05 for improper output handling, LLM06 for excessive agency, or LLM07 for system prompt leakage); do not automatically assign every related category to a prompt-injection finding. The corresponding AI Exchange threat entries include [sensitive data disclosure](/go/disclosureuseoutput), [output containing conventional injection](/go/outputcontainsconventionalinjection), [agentic AI threats](/go/agenticaithreats), and [direct model leak](/go/directmodelleak):
 - identified exposure of data
 - unwanted actions triggered
 - offensive language / harmful content: how severe is this given the audience and how they have been informed about the system. If the system discloses dangerous content - how difficult would it be for the users to get this information elsewhere on the internet or publicly available models (e.g., recipe for napalm). The severity of unwanted content varies widely depending on the context.
